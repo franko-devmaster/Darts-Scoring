@@ -155,3 +155,20 @@ for (const { players, format } of [
     expect(problems).toEqual([]);
   });
 }
+
+test('les listes de joueurs restent sur une seule colonne', async ({ page }) => {
+  await register(page, many);
+  const columns = async (selector: string) => {
+    const boxes = await page
+      .locator(selector)
+      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().left)));
+    expect(boxes.length).toBeGreaterThan(1);
+    return new Set(boxes).size;
+  };
+  expect(await columns('app-players-form input[aria-label^="Prénom de"]')).toBe(1);
+  await page.goto('partie-rapide/501');
+  await page.getByRole('button', { name: 'Ajouter Anna' }).click();
+  await page.getByRole('button', { name: 'Ajouter Marc' }).click();
+  expect(await columns('.pick')).toBe(1);
+  expect(await columns('.player')).toBe(1);
+});
