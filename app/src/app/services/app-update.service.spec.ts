@@ -86,7 +86,9 @@ describe('AppUpdateService', () => {
 
   it('check when a version becomes ready meanwhile should not hide it', async () => {
     let finish: (found: boolean) => void = () => undefined;
-    const { sut, versionUpdates } = setup({ check: () => new Promise((resolve) => (finish = resolve)) });
+    const { sut, versionUpdates } = setup({
+      check: () => new Promise((resolve) => (finish = resolve)),
+    });
     sut.watch();
     const checking = sut.check();
     versionUpdates.next({ type: 'VERSION_READY' });

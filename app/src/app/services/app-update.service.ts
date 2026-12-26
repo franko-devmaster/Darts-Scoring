@@ -23,7 +23,8 @@ export class AppUpdateService {
     });
     this.document.addEventListener('visibilitychange', () => {
       // Hors ligne, la vérification échoue : on réessaiera au prochain retour.
-      if (this.document.visibilityState === 'visible') this.updates.checkForUpdate().catch(() => false);
+      if (this.document.visibilityState === 'visible')
+        this.updates.checkForUpdate().catch(() => false);
     });
   }
 

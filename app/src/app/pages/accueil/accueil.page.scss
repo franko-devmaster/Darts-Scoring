@@ -29,6 +29,11 @@ main {
   font-weight: 500;
 }
 
+.resume {
+  min-height: 64px;
+  font-size: 20px;
+}
+
 .name {
   font: 700 var(--size-mode) / 1.05 var(--font-title);
 }

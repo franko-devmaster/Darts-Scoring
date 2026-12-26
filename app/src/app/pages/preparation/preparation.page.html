@@ -1,0 +1,80 @@
+<main class="page">
+  <header class="page-head">
+    <h1>Partie rapide {{ start() }}</h1>
+    <a class="btn" routerLink="/">Retour</a>
+  </header>
+
+  <section class="block">
+    <h2>Joueurs, dans l’ordre de jeu</h2>
+    @for (player of players(); track $index) {
+      <div class="player">
+        <span class="name">{{ $index + 1 }}. {{ player }}</span>
+        <span class="soft">Invité</span>
+        <button
+          class="btn"
+          [disabled]="$first"
+          [attr.aria-label]="'Monter ' + player"
+          (click)="moveUp($index)"
+        >
+          Monter
+        </button>
+        <button class="btn" [attr.aria-label]="'Retirer ' + player" (click)="remove($index)">
+          Retirer
+        </button>
+      </div>
+    }
+    @if (!full()) {
+      <form class="row" (submit)="$event.preventDefault(); addGuest()">
+        <input
+          class="field"
+          [formControl]="guestName"
+          maxlength="16"
+          placeholder="Prénom de l’invité"
+          aria-label="Prénom de l’invité"
+          autocomplete="off"
+          enterkeyhint="done"
+        />
+        <button class="btn">Ajouter un invité</button>
+      </form>
+    }
+    <p class="soft">1 à 4 joueurs. Rien n’est conservé pour un invité.</p>
+  </section>
+
+  <section class="block">
+    <h2>Sortie</h2>
+    <div class="row">
+      <button
+        class="btn"
+        [class.btn-on]="out() === 'single'"
+        [attr.aria-pressed]="out() === 'single'"
+        (click)="out.set('single')"
+      >
+        Simple
+      </button>
+      <button
+        class="btn"
+        [class.btn-on]="out() === 'double'"
+        [attr.aria-pressed]="out() === 'double'"
+        (click)="out.set('double')"
+      >
+        Double
+      </button>
+    </div>
+  </section>
+
+  <div class="row">
+    <button
+      class="btn btn-main"
+      [disabled]="!!missing()"
+      (click)="inProgress() ? replace.open() : begin()"
+    >
+      Commencer la partie
+    </button>
+    <span class="soft">{{ missing() }}</span>
+  </div>
+
+  <app-dialog #replace question="Une partie est déjà en cours. La remplacer ?">
+    <button class="btn btn-main" (click)="begin()">Remplacer</button>
+    <button class="btn btn-plain">Annuler</button>
+  </app-dialog>
+</main>

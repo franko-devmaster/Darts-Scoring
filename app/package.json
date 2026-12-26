@@ -1,6 +1,6 @@
 {
   "name": "flechettes",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -24,6 +24,7 @@
     "@angular/service-worker": "^22.3.4",
     "@fontsource/barlow": "^6.0.0",
     "@fontsource/barlow-condensed": "^6.0.0",
+    "dexie": "^4.4.7",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -35,6 +36,7 @@
     "@playwright/test": "1.63.0",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",

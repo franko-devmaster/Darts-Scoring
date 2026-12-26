@@ -9,7 +9,10 @@ test('la version est affichée dans Réglages', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Fléchettes' })).toBeVisible();
 });
 
-test("l'application se relance hors ligne, même sur un écran profond", async ({ page, context }) => {
+test("l'application se relance hors ligne, même sur un écran profond", async ({
+  page,
+  context,
+}) => {
   await page.goto('');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
@@ -25,9 +28,11 @@ test("l'application se relance hors ligne, même sur un écran profond", async (
   expect(fonts).toBe(true);
 });
 
-test("le manifeste et ses icônes sont servis", async ({ page, request }) => {
+test('le manifeste et ses icônes sont servis', async ({ page, request }) => {
   await page.goto('');
-  const href = await page.locator('link[rel=manifest]').evaluate((link: HTMLLinkElement) => link.href);
+  const href = await page
+    .locator('link[rel=manifest]')
+    .evaluate((link: HTMLLinkElement) => link.href);
   const manifest = await (await request.get(href)).json();
   expect(manifest.display).toBe('standalone');
   for (const icon of manifest.icons) {

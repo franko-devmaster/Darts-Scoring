@@ -43,14 +43,15 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 
 - F4.1 La cible dessinée est le seul moyen de saisir un score : zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
 - F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
+- F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
 - F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
 - F4.4 Affichage : joueur actif en très grand, reste de chaque joueur, sets et manches, fléchettes et total de la volée, dernière volée.
-- F4.5 Passage automatique au joueur suivant, avec un résumé bref de la volée qui ne bloque pas la saisie.
+- F4.5 Passage automatique au joueur suivant, avec un résumé de la volée affiché jusqu'à la fléchette suivante, sans bloquer la saisie.
 - F4.6 « Annuler » retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
 - F4.8 L'écran reste allumé pendant la partie.
 - F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes.
-- F4.10 Abandonner demande confirmation ; la partie ne compte pas.
+- F4.10 « Quitter » propose de mettre en pause, d'abandonner ou de continuer. Une partie abandonnée est effacée et ne compte pas.
 
 ### E5. Fin de partie
 
@@ -97,7 +98,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 | Table | Contenu |
 |---|---|
 | `players` | `id`, `name`, `createdAt` |
-| `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` |
+| `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` et point touché, pour le réafficher |
 | `results` | Une ligne par **joueur enregistré** et par partie terminée : `gameId`, `playerId`, date, configuration, partie en solo ou non, victoire, sets, manches, volées détaillées, manches gagnées |
 | `settings` | Valeurs par défaut, joueurs de la dernière partie, date du dernier export |
 
@@ -157,8 +158,9 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 
 | Étape | État |
 |---|---|
-| Maquette cliquable (`docs/maquette/index.html`) | Écrans validés ; toucher réel sur l'iPad à confirmer |
+| Maquette cliquable (`docs/maquette/index.html`) | Validée, toucher sur l'iPad compris. L'application s'en écarte pour la taille de la cible (F4.2 bis) |
 | Description fonctionnelle et `CLAUDE.md` | Rédigés |
-| Itération 0 (0.0.1) | Livrée et déployée. Ajout : test de l'écran allumé dans Réglages, retiré à l'itération 1 |
+| Itération 0 (0.0.1) | Livrée et déployée. Écran allumé vérifié sur l'iPad ; son bouton de test est retiré à l'itération 1 |
 | 0.0.2 | Recherche et installation d'une mise à jour depuis Réglages |
-| Itérations 1 à 4 | À faire |
+| Itération 1 (0.1.0) | Livrée, recette sur l'iPad à faire |
+| Itérations 2 à 4 | À faire |
