@@ -35,10 +35,33 @@
   <section>
     <h2>Application</h2>
     <p>Version {{ build.version }} ({{ build.commit }})</p>
-    @if (update.ready()) {
-      <div class="row">
+    <div class="row">
+      @if (update.ready()) {
         <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
-      </div>
-    }
+      } @else {
+        <button class="btn" [disabled]="update.state() === 'checking'" (click)="update.check()">
+          Rechercher une mise à jour
+        </button>
+      }
+      <span role="status" data-testid="mise-a-jour">
+        @switch (update.state()) {
+          @case ('checking') {
+            Recherche en cours…
+          }
+          @case ('current') {
+            L’application est à jour.
+          }
+          @case ('ready') {
+            Une nouvelle version est prête.
+          }
+          @case ('failed') {
+            Recherche impossible. Vérifiez la connexion.
+          }
+          @case ('unavailable') {
+            Non disponible dans ce navigateur.
+          }
+        }
+      </span>
+    </div>
   </section>
 </main>

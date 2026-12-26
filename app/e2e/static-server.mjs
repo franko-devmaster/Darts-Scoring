@@ -4,7 +4,8 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
 const BASE = '/Darts-Scoring/';
-const root = new URL('../dist/flechettes/browser/', import.meta.url).pathname;
+const PORT = Number(process.env.PORT ?? 4310);
+const root = process.env.ROOT ?? new URL('../dist/flechettes/browser/', import.meta.url).pathname;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -30,4 +31,4 @@ createServer((request, response) => {
     'Cache-Control': 'no-cache',
   });
   createReadStream(file).pipe(response);
-}).listen(4310, () => console.log(`http://localhost:4310${BASE}`));
+}).listen(PORT, () => console.log(`http://localhost:${PORT}${BASE}`));

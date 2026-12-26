@@ -87,7 +87,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - Rien ne dépasse la largeur de l'écran : `e2e/mise-en-page.spec.ts` vérifie chaque écran en comparant `window.innerWidth` à la largeur de l'appareil
 - Écran allumé par `navigator.wakeLock` pendant la partie, redemandé au retour au premier plan. Un refus ne bloque pas le jeu
 - `navigator.storage.persist()` au premier lancement
-- `SwUpdate` : ne jamais recharger l'application pendant une partie
+- `SwUpdate` : ne jamais recharger l'application pendant une partie. Hors ligne, `checkForUpdate()` répond `false` comme si l'application était à jour : ne l'affirmer qu'après `NO_NEW_VERSION_DETECTED`
 - Export par feuille de partage si `canShare`, sinon téléchargement
 
 ## Tests
