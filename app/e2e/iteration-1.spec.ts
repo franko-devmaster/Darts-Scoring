@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { activeCard, card, startGame, throwDarts, zonePosition } from './helpers';
+import { activeCard, card, startGame, throwDarts, zonePosition, saved } from './helpers';
 
 test('un 301 se joue de bout en bout, puis se rejoue', async ({ page }) => {
   await startGame(page, { start: 301 });
@@ -77,6 +77,7 @@ test('la partie se reprend après fermeture, se met en pause et s’abandonne', 
   await startGame(page);
   await throwDarts(page, 'T20 5');
   await expect(activeCard(page)).toContainText('436');
+  await saved(page);
   await page.goto('');
   await page.getByRole('link', { name: 'Reprendre la partie en cours' }).click();
   await expect(activeCard(page)).toContainText('436');
@@ -99,6 +100,7 @@ test('la partie se reprend après fermeture, se met en pause et s’abandonne', 
 test('commencer une partie en remplace une autre après confirmation', async ({ page }) => {
   await startGame(page);
   await throwDarts(page, 'T20');
+  await saved(page);
   await page.goto('partie-rapide/301');
   await page.getByLabel('Prénom d’un invité').fill('Léo');
   await page.getByRole('button', { name: 'Ajouter l’invité' }).click();

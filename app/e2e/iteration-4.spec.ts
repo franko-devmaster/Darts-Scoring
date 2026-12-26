@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, Page, test } from '@playwright/test';
-import { addGuests, begin, option, register, throwDarts } from './helpers';
+import { addGuests, begin, option, register, throwDarts, saved } from './helpers';
 
 const status = (page: Page) => page.getByTestId('sauvegarde');
 
@@ -68,6 +68,7 @@ test('la restauration est refusée pendant une partie', async ({ page }) => {
   await addGuests(page, ['Léo']);
   await option(page, 'Sortie', 'Simple').click();
   await begin(page);
+  await saved(page);
   await page.goto('reglages');
   await page.getByRole('button', { name: 'Restaurer une sauvegarde' }).click();
   await expect(status(page)).toHaveText('Terminez ou abandonnez d’abord la partie en cours.');
@@ -78,6 +79,7 @@ test('l’accueil rappelle de sauvegarder après 30 jours', async ({ page }) => 
   const reminder = page.getByText('ne sont pas sauvegardées');
   await expect(reminder).toHaveCount(0);
   await page.clock.setFixedTime(Date.now() + 31 * 24 * 60 * 60 * 1000);
+  await saved(page);
   await page.reload();
   await expect(reminder).toBeVisible();
   await page.getByRole('link', { name: 'Sauvegarder' }).click();

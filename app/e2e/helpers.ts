@@ -79,3 +79,25 @@ export async function throwDarts(page: Page, darts: string): Promise<void> {
 export const activeCard = (page: Page) => page.locator('app-score-card[aria-current=true]');
 export const card = (page: Page, player: string) =>
   page.locator('app-score-card').filter({ hasText: player });
+
+/**
+ * Attend que les écritures en cours soient terminées, avant de recharger la page ou d'en changer.
+ * IndexedDB traite les transactions dans l'ordre : quand la nôtre passe, les précédentes sont finies.
+ */
+export async function saved(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open('flechettes');
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const db = opening.result;
+          const transaction = db.transaction([...db.objectStoreNames], 'readwrite');
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+}
