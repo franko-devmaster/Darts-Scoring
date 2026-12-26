@@ -11,6 +11,7 @@ import { BoardComponent } from '../../components/board/board.component';
 import { DialogComponent } from '../../components/dialog/dialog.component';
 import { ScoreCardComponent } from '../../components/score-card/score-card.component';
 import { GameDatastore } from '../../datastore/game.datastore';
+import { suggestCheckout } from '../../game/checkout';
 import { Dart, dartLabel, dartsTotal } from '../../game/replay';
 import { WakeLockService } from '../../services/wake-lock.service';
 
@@ -30,13 +31,22 @@ export class JeuPage {
 
   protected readonly volley = computed(() => this.store.state()?.volley ?? []);
   protected readonly total = computed(() => dartsTotal(this.volley()));
+  private readonly advice = computed(() => {
+    const game = this.store.game();
+    const state = this.store.state();
+    if (!game || !state) return [];
+    return suggestCheckout(state.remaining[state.turn], 3 - state.volley.length, game.config.out);
+  });
+  /** Volée en cours ; les cases libres montrent la sortie conseillée. */
   protected readonly slots = computed(() => {
     const volley = this.volley();
     const aimed = this.aimed();
     return VISIT_SLOTS.map((slot) => {
       const aiming = slot === volley.length && aimed !== null;
       const dart = aiming ? aimed : volley[slot];
-      return { label: dart ? dartLabel(dart) : '', aiming };
+      const advised = dart ? undefined : this.advice()[slot - volley.length];
+      const shown = dart ?? advised;
+      return { label: shown ? dartLabel(shown) : '', aiming, advice: !!advised };
     });
   });
   protected readonly cards = computed(() => {
@@ -46,6 +56,7 @@ export class JeuPage {
     return game.players.map(({ name }, player) => ({
       name,
       remaining: state.remaining[player],
+      tally: this.store.multi() ? { sets: state.sets[player], legs: state.legs[player] } : null,
       active: state.turn === player,
       lastVisit: state.visits.filter((visit) => visit.player === player).at(-1),
     }));
@@ -55,10 +66,11 @@ export class JeuPage {
     const visit = this.store.state()?.visits.at(-1);
     if (!visit || this.volley().length) return null;
     const name = this.store.game()?.players[visit.player].name;
-    const detail = visit.bust
-      ? 'volée annulée'
-      : `${visit.darts.map(dartLabel).join(', ')} = ${visit.score}`;
-    return { text: `${name} : ${detail}`, bust: visit.bust };
+    const total = `${visit.darts.map(dartLabel).join(', ')} = ${visit.score}`;
+    const text = visit.won
+      ? `${name} gagne ${visit.won === 'set' ? 'le set' : 'la manche'} avec ${visit.score}`
+      : `${name} : ${visit.bust ? 'volée annulée' : total}`;
+    return { text, bust: visit.bust, won: visit.won !== null };
   });
 
   constructor() {

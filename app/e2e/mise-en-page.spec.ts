@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { startGame, throwDarts } from './helpers';
+import { addGuests, begin, option, startGame, throwDarts } from './helpers';
 
 const open = (path: string) => async (page: Page) => void (await page.goto(path));
 const four = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Léo'];
@@ -8,6 +8,8 @@ const four = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Léo'];
 const screens: { name: string; prepare: (page: Page) => Promise<void>; shows: string }[] = [
   { name: 'Accueil', prepare: open(''), shows: 'Fléchettes' },
   { name: 'Préparation', prepare: open('partie-rapide/501'), shows: 'Partie rapide 501' },
+  { name: 'Partie en sets', prepare: open('partie-en-sets'), shows: 'Partie en sets' },
+  { name: 'Championnat', prepare: open('championnat'), shows: 'Championnat du monde' },
   { name: 'Réglages', prepare: open('reglages'), shows: 'Réglages' },
   { name: 'Jeu', prepare: (page) => startGame(page, { players: four }), shows: 'Maximilienne-Zoé' },
   {
@@ -29,11 +31,25 @@ for (const { name, prepare, shows } of screens) {
   });
 }
 
-for (const players of [['Anna'], ['Anna', 'Marc'], four]) {
-  test(`à ${players.length} joueur(s), la cible est maximale et rien n'est coupé`, async ({
+async function startSets(page: Page, players: string[]): Promise<void> {
+  await page.goto('partie-en-sets');
+  await addGuests(page, players);
+  // 101 : la sortie conseillée est affichée dès la première volée.
+  await option(page, 'Score de départ', '101').click();
+  await begin(page);
+}
+
+for (const { players, format } of [
+  { players: ['Anna'], format: 'rapide' },
+  { players: ['Anna', 'Marc'], format: 'rapide' },
+  { players: four, format: 'rapide' },
+  { players: four, format: 'sets' },
+]) {
+  test(`à ${players.length} joueur(s), partie ${format}, la cible est maximale et rien n'est coupé`, async ({
     page,
   }, info) => {
-    await startGame(page, { players });
+    if (format === 'sets') await startSets(page, players);
+    else await startGame(page, { players });
     const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
     const board = await page.locator('app-board').boundingBox();
     // Toute la hauteur en paysage, toute la largeur en portrait.
@@ -60,3 +76,22 @@ for (const players of [['Anna'], ['Anna', 'Marc'], four]) {
     }
   });
 }
+
+for (const path of ['partie-rapide/501', 'partie-en-sets', 'championnat']) {
+  test(`« ${path} » garde « Commencer la partie » à l'écran`, async ({ page }) => {
+    await page.goto(path);
+    await addGuests(page, path === 'championnat' ? ['Anna', 'Marc'] : four);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByRole('button', { name: 'Commencer la partie' })).toBeInViewport({
+      ratio: 1,
+    });
+  });
+}
+
+test('le résumé d’une manche gagnée tient avec un prénom de 16 caractères', async ({ page }) => {
+  await startSets(page, ['Maximilienne-Zoé', 'Léo']);
+  await throwDarts(page, 'T17 50');
+  const recap = page.getByRole('status');
+  await expect(recap).toContainText('gagne la manche');
+  expect(await recap.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});

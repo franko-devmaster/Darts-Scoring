@@ -18,6 +18,12 @@ export class GameDatastore {
     return game && replay(game.config, game.players.length, game.darts);
   });
 
+  /** Vrai si la partie compte plusieurs manches ou plusieurs sets. */
+  readonly multi = computed(() => {
+    const config = this._game()?.config;
+    return !!config && config.legs * config.sets > 1;
+  });
+
   async load(): Promise<void> {
     try {
       this._game.set((await this.repository.load()) ?? null);

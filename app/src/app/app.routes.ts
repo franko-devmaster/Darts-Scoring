@@ -20,8 +20,10 @@ const gameGuard =
 
 export const routes: Routes = [
   { path: '', component: AccueilPage },
-  { path: 'partie-rapide/501', component: PreparationPage, data: { start: 501 } },
-  { path: 'partie-rapide/301', component: PreparationPage, data: { start: 301 } },
+  { path: 'partie-rapide/501', component: PreparationPage, data: { mode: 'rapide', start: 501 } },
+  { path: 'partie-rapide/301', component: PreparationPage, data: { mode: 'rapide', start: 301 } },
+  { path: 'partie-en-sets', component: PreparationPage, data: { mode: 'sets' } },
+  { path: 'championnat', component: PreparationPage, data: { mode: 'championnat' } },
   { path: 'jeu', component: JeuPage, canActivate: [gameGuard(false)] },
   { path: 'fin', component: FinPage, canActivate: [gameGuard(true)] },
   { path: 'reglages', component: ReglagesPage },

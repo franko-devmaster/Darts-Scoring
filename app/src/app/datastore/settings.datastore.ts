@@ -1,0 +1,38 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { SettingsRepository } from '../db/settings.repository';
+import { GameConfig } from '../game/replay';
+
+@Injectable({ providedIn: 'root' })
+export class SettingsDatastore {
+  private readonly repository = inject(SettingsRepository);
+  private readonly _setsDefaults = signal<GameConfig>({
+    start: 501,
+    out: 'double',
+    legs: 3,
+    sets: 2,
+  });
+  private readonly _saveFailed = signal(false);
+
+  /** Valeurs proposées à chaque nouvelle partie en sets. */
+  readonly setsDefaults = this._setsDefaults.asReadonly();
+  readonly saveFailed = this._saveFailed.asReadonly();
+
+  async load(): Promise<void> {
+    try {
+      const stored = await this.repository.loadSetsDefaults();
+      if (stored) this._setsDefaults.set(stored);
+    } catch {
+      this._saveFailed.set(true);
+    }
+  }
+
+  async setSetsDefaults(config: GameConfig): Promise<void> {
+    this._setsDefaults.set(config);
+    try {
+      await this.repository.saveSetsDefaults(config);
+      this._saveFailed.set(false);
+    } catch {
+      this._saveFailed.set(true);
+    }
+  }
+}

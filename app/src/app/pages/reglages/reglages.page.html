@@ -5,6 +5,18 @@
   </header>
 
   <section class="block">
+    <h2>Partie en sets</h2>
+    <p class="soft">Valeurs proposées à chaque nouvelle partie.</p>
+    <app-sets-form
+      [config]="settings.setsDefaults()"
+      (configChange)="settings.setSetsDefaults($event)"
+    />
+    @if (settings.saveFailed()) {
+      <p role="alert">Sauvegarde impossible sur cet appareil.</p>
+    }
+  </section>
+
+  <section class="block">
     <h2>Application</h2>
     <p>Version {{ build.version }} ({{ build.commit }})</p>
     <div class="row">

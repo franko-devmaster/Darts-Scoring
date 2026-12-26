@@ -12,7 +12,7 @@ import { summarize } from '../../game/summary';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinPage {
-  private readonly store = inject(GameDatastore);
+  protected readonly store = inject(GameDatastore);
   private readonly router = inject(Router);
 
   protected readonly title = computed(() => {

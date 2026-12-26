@@ -12,6 +12,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { GameDatastore } from './datastore/game.datastore';
+import { SettingsDatastore } from './datastore/settings.datastore';
 
 registerLocaleData(localeFrCh);
 
@@ -22,7 +23,7 @@ export const appConfig: ApplicationConfig = {
     // La partie en cours est relue avant la première navigation : les gardes de route en dépendent.
     provideAppInitializer(() => {
       navigator.storage?.persist?.().catch(() => false);
-      return inject(GameDatastore).load();
+      return Promise.all([inject(GameDatastore).load(), inject(SettingsDatastore).load()]);
     }),
     provideRouter(
       routes,

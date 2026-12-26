@@ -16,6 +16,8 @@ export interface GameConfig {
   legs: number;
   /** Sets à gagner pour la partie. */
   sets: number;
+  /** Au set décisif, deux manches d'écart ; trois manches au-delà du compte, la dernière départage. */
+  twoClearLegs?: boolean;
 }
 
 export interface Visit {
@@ -26,6 +28,8 @@ export interface Visit {
   bust: boolean;
   /** Fléchettes comptées : 3 pour une volée annulée. */
   used: number;
+  /** Ce que la volée a fait gagner. La partie gagnée compte comme un set. */
+  won: 'leg' | 'set' | null;
 }
 
 export interface LegWin {
@@ -57,6 +61,15 @@ export const dartsTotal = (darts: readonly Dart[]): number =>
 export function dartLabel(dart: Dart): string {
   if (dart.v === 0) return 'Loupé';
   return `${{ 1: '', 2: 'D', 3: 'T' }[dart.m]}${dart.v}`;
+}
+
+/** Vrai si les manches du joueur suffisent pour gagner le set en cours. */
+function winsSet(config: GameConfig, { legs, sets }: GameState, player: number): boolean {
+  if (legs[player] < config.legs) return false;
+  const decisive = legs.length > 1 && sets.every((won) => won === config.sets - 1);
+  if (!config.twoClearLegs || !decisive) return true;
+  const best = Math.max(...legs.filter((_, other) => other !== player));
+  return legs[player] - best >= 2 || legs[player] >= config.legs + 3;
 }
 
 /** Recalcule toute la partie depuis ses fléchettes. Annuler, c'est retirer la dernière. */
@@ -91,14 +104,17 @@ export function replay(config: GameConfig, playerCount: number, darts: readonly 
 
     const used = bust ? 3 : state.volley.length;
     const score = bust ? 0 : dartsTotal(state.volley);
-    state.visits.push({ player, darts: state.volley, score, bust, used });
+    const visit: Visit = { player, darts: state.volley, score, bust, used, won: null };
+    state.visits.push(visit);
     state.volley = [];
     legDarts[player] += used;
 
     if (won) {
       state.wins.push({ player, finish: visitStart, darts: legDarts[player] });
       state.legs[player]++;
-      if (state.legs[player] >= config.legs) {
+      visit.won = 'leg';
+      if (winsSet(config, state, player)) {
+        visit.won = 'set';
         state.sets[player]++;
         if (state.sets[player] >= config.sets) {
           state.winner = player;

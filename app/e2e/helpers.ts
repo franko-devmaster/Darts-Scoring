@@ -7,6 +7,22 @@ export interface GameOptions {
   players?: string[];
 }
 
+export async function addGuests(page: Page, players: string[]): Promise<void> {
+  for (const player of players) {
+    await page.getByLabel('Prénom de l’invité').fill(player);
+    await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  }
+}
+
+/** Un bouton d'un groupe de choix, par exemple « Double » dans « Sortie ». */
+export const option = (page: Page, group: string, name: string) =>
+  page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });
+
+export async function begin(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Commencer la partie' }).click();
+  await expect(page.locator('app-score-card').first()).toBeVisible();
+}
+
 export async function startGame(
   page: Page,
   { start = 501, out = 'Double', players = ['Anna', 'Marc'] }: GameOptions = {},
@@ -14,13 +30,9 @@ export async function startGame(
   await page.goto('');
   await page.getByRole('link', { name: `${start} Partie rapide` }).click();
   await expect(page.getByRole('heading', { name: `Partie rapide ${start}` })).toBeVisible();
-  for (const player of players) {
-    await page.getByLabel('Prénom de l’invité').fill(player);
-    await page.getByRole('button', { name: 'Ajouter un invité' }).click();
-  }
-  await page.getByRole('button', { name: out, exact: true }).click();
-  await page.getByRole('button', { name: 'Commencer la partie' }).click();
-  await expect(page.getByRole('img', { name: 'Cible de fléchettes' })).toBeVisible();
+  await addGuests(page, players);
+  await option(page, 'Sortie', out).click();
+  await begin(page);
 }
 
 /** Position à l'écran d'une zone : « T20 », « D16 », « 5 », « 25 », « 50 » ou « 0 » (bord noir). */

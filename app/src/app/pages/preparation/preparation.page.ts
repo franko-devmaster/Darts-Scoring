@@ -1,34 +1,80 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { ChoiceComponent, OUT_OPTIONS } from '../../components/choice/choice.component';
 import { DialogComponent } from '../../components/dialog/dialog.component';
+import { SetsFormComponent } from '../../components/sets-form/sets-form.component';
 import { GameDatastore } from '../../datastore/game.datastore';
-import { Checkout } from '../../game/replay';
+import { SettingsDatastore } from '../../datastore/settings.datastore';
+import { Checkout, GameConfig } from '../../game/replay';
+import { WORLD_CHAMPIONSHIP_ROUNDS, worldChampionshipConfig } from '../../game/world-championship';
 
-const MAX_PLAYERS = 4;
+export type GameMode = 'rapide' | 'sets' | 'championnat';
 
 @Component({
   selector: 'app-preparation',
-  imports: [DialogComponent, ReactiveFormsModule, RouterLink],
+  imports: [ChoiceComponent, DialogComponent, ReactiveFormsModule, RouterLink, SetsFormComponent],
   templateUrl: './preparation.page.html',
   styleUrl: './preparation.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PreparationPage {
-  /** Fourni par les `data` de la route. */
-  readonly start = input.required<number>();
+  /** Fournis par les `data` de la route. */
+  readonly mode = input.required<GameMode>();
+  readonly start = input(501);
 
   private readonly store = inject(GameDatastore);
+  private readonly settings = inject(SettingsDatastore);
   private readonly router = inject(Router);
+
+  protected readonly outs = OUT_OPTIONS;
+  protected readonly rounds = WORLD_CHAMPIONSHIP_ROUNDS.map(({ name }, value) => ({
+    value,
+    label: name,
+  }));
 
   protected readonly guestName = new FormControl('', { nonNullable: true });
   protected readonly players = signal<string[]>([]);
   protected readonly out = signal<Checkout | null>(null);
+  protected readonly round = signal<number | null>(0);
+  protected readonly setsConfig = linkedSignal(() => this.settings.setsDefaults());
+
+  protected readonly title = computed(
+    () =>
+      ({
+        rapide: `Partie rapide ${this.start()}`,
+        sets: 'Partie en sets',
+        championnat: 'Championnat du monde',
+      })[this.mode()],
+  );
+  protected readonly maxPlayers = computed(() => (this.mode() === 'championnat' ? 2 : 4));
+  protected readonly full = computed(() => this.players().length >= this.maxPlayers());
   protected readonly inProgress = computed(() => this.store.game() !== null);
-  protected readonly full = computed(() => this.players().length >= MAX_PLAYERS);
+
+  /** Format choisi, null tant qu'un choix manque. */
+  protected readonly config = computed<GameConfig | null>(() => {
+    const out = this.out();
+    switch (this.mode()) {
+      case 'rapide':
+        return out && { start: this.start(), out, legs: 1, sets: 1 };
+      case 'sets':
+        return this.setsConfig();
+      case 'championnat':
+        return worldChampionshipConfig(this.round() ?? 0);
+    }
+  });
   protected readonly missing = computed(() => {
+    if (this.mode() === 'championnat' && !this.full()) return 'Il faut deux joueurs.';
     if (!this.players().length) return 'Ajoutez au moins un joueur.';
-    return this.out() ? '' : 'Choisissez la sortie.';
+    return this.config() ? '' : 'Choisissez la sortie.';
   });
 
   protected addGuest(): void {
@@ -51,10 +97,10 @@ export class PreparationPage {
   }
 
   protected begin(): void {
-    const out = this.out();
-    if (!out || this.missing()) return;
+    const config = this.config();
+    if (!config || this.missing()) return;
     void this.store.start(
-      { start: this.start(), out, legs: 1, sets: 1 },
+      config,
       this.players().map((name) => ({ name })),
     );
     void this.router.navigateByUrl('/jeu');

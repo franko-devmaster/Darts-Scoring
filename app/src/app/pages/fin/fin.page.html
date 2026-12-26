@@ -4,15 +4,23 @@
     <thead>
       <tr>
         <th scope="col">Joueur</th>
+        @if (store.multi()) {
+          <th scope="col">Sets</th>
+          <th scope="col">Manches</th>
+        }
         <th scope="col">Moyenne par volée</th>
         <th scope="col">Meilleure volée</th>
-        <th scope="col">Finition</th>
+        <th scope="col">Meilleure finition</th>
       </tr>
     </thead>
     <tbody>
       @for (row of rows(); track $index) {
         <tr>
           <th scope="row">{{ row.name }}</th>
+          @if (store.multi()) {
+            <td>{{ row.sets }}</td>
+            <td>{{ row.legs }}</td>
+          }
           <td>{{ row.average === null ? '-' : (row.average | number: '1.1-1') }}</td>
           <td>{{ row.bestVisit }}</td>
           <td>{{ row.bestFinish ?? '-' }}</td>
