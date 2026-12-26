@@ -48,6 +48,7 @@ docs/
 - Un joueur enregistré ne se crée que dans Réglages
 - La partie en cours est écrite après chaque fléchette
 - La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touch-action: none` sur la cible
+- La cible garde la taille maximale (toute la hauteur en paysage, toute la largeur en portrait) : tout ajout à l'écran de jeu se loge dans la place restante. `e2e/mise-en-page.spec.ts` le vérifie à 1, 2 et 4 joueurs
 - Aucun message ni animation ne bloque la saisie
 
 ## Conventions Angular
@@ -71,6 +72,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-cream` | `#f5ecd7` | Texte, joueur actif, sélection |
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
+| `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
 | `--color-red` | `#c5301f` | Action principale, volée annulée, cible |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
@@ -78,7 +80,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 
 - Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
 - Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
-- Rayons de la cible (repère de 700) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 128, triple jusqu'à 180, simple jusqu'à 248, double jusqu'à 300
+- Rayons de la cible (`game/board-geometry.ts`, bord à 332) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 128, triple jusqu'à 180, simple jusqu'à 248, double jusqu'à 300
 - Questions qui interrompent : `<dialog>` modal. Action principale toujours visible
 
 ## PWA et iPadOS
@@ -119,6 +121,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - `npm run build:pages` construit sous `/Darts-Scoring/` et copie `index.html` en `404.html` pour les routes profondes. Le commit affiché dans Réglages vient de `BUILD_COMMIT`
 - `npm run icons` régénère icônes et écrans de lancement
 - `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
+- `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible
 - Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`
 - URL : https://franko-devmaster.github.io/Darts-Scoring/ (Pages à activer une fois, source « GitHub Actions »)
 

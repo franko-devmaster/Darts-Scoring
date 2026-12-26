@@ -19,7 +19,10 @@ async function publishNewVersion(root: string): Promise<void> {
   await writeFile(join(root, 'ngsw.json'), JSON.stringify(manifest));
 }
 
-test('une mise à jour se recherche et s’installe depuis Réglages', async ({ page, context }, info) => {
+test('une mise à jour se recherche et s’installe depuis Réglages', async ({
+  page,
+  context,
+}, info) => {
   const root = await mkdtemp(join(tmpdir(), 'flechettes-'));
   await cp('dist/flechettes/browser', root, { recursive: true });
   const port = 4320 + info.parallelIndex;

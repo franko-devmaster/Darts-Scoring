@@ -1,0 +1,17 @@
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius);
+  background: var(--color-deep);
+}
+
+.name {
+  margin-right: auto;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

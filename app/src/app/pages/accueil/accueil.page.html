@@ -1,13 +1,20 @@
 <main>
   <div class="menu">
     <h1>Fléchettes</h1>
+    @if (store.game()) {
+      <a class="btn btn-main resume" routerLink="/jeu">Reprendre la partie en cours</a>
+    }
     <div class="modes">
-      <button class="btn mode" disabled><span class="name">501</span>Partie rapide</button>
-      <button class="btn mode" disabled><span class="name">301</span>Partie rapide</button>
+      <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/501"
+        ><span class="name">501</span>Partie rapide</a
+      >
+      <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/301"
+        ><span class="name">301</span>Partie rapide</a
+      >
       <button class="btn mode wide" disabled><span class="name">Partie en sets</span></button>
       <button class="btn mode wide" disabled><span class="name">Championnat du monde</span></button>
     </div>
-    <p class="soft">Les parties arrivent avec les prochaines versions.</p>
+    <p class="soft">Les parties en sets et le championnat arrivent avec la prochaine version.</p>
     <div class="row">
       <a class="btn" routerLink="/reglages">Réglages</a>
       @if (update.ready()) {

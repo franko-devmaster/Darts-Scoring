@@ -95,3 +95,40 @@ p {
   outline: 3px solid var(--color-white);
   outline-offset: 2px;
 }
+
+.btn-plain {
+  border-color: currentcolor;
+  background: none;
+  color: var(--color-ink);
+}
+
+.btn-on {
+  border-color: var(--color-cream);
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.block {
+  display: grid;
+  gap: var(--gap);
+}
+
+.field {
+  width: 240px;
+  min-height: var(--touch);
+  padding: 8px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-deep);
+  color: var(--color-cream);
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}

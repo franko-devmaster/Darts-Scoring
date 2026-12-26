@@ -1,0 +1,134 @@
+// La cible prend toute la hauteur en paysage, toute la largeur en portrait.
+// Le reste se partage ce qui est laissé libre.
+main {
+  --side-min: 300px;
+  --top: env(safe-area-inset-top, 0px);
+  --screen: 100vh;
+  --board: min(calc(var(--screen) - var(--top)), calc(100vw - var(--side-min)));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--board);
+  height: var(--screen);
+  padding-top: var(--top);
+  overflow: hidden;
+
+  @supports (height: 100dvh) {
+    --screen: 100dvh;
+  }
+}
+
+app-board {
+  align-self: center;
+  width: var(--board);
+  height: var(--board);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom)) 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-soft);
+}
+
+.scores {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.recap {
+  min-height: 34px;
+  padding: 5px 10px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.bust {
+    background: var(--color-red);
+    color: var(--color-white);
+  }
+}
+
+.controls,
+.keys {
+  display: grid;
+  gap: 8px;
+}
+
+.keys {
+  grid-template-columns: 1fr 1fr;
+
+  .btn {
+    min-height: 60px;
+    font-size: 20px;
+  }
+}
+
+.volley {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius);
+  font: 700 28px var(--font-title);
+
+  &.aiming {
+    border-color: var(--color-cream);
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  &.total {
+    border-color: transparent;
+    background: var(--color-deep);
+  }
+}
+
+@media (orientation: portrait) {
+  main {
+    --side-min: 316px;
+    --board: min(100vw, calc(var(--screen) - var(--top) - var(--side-min)));
+
+    grid-template-rows: minmax(0, 1fr) var(--board);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-board {
+    justify-self: center;
+  }
+
+  .side {
+    padding: 8px 12px;
+  }
+
+  .scores {
+    flex-direction: row;
+  }
+
+  .controls {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .keys .btn {
+    min-height: 56px;
+  }
+}

@@ -1,0 +1,28 @@
+<main class="page">
+  <h1>{{ title() }}</h1>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Joueur</th>
+        <th scope="col">Moyenne par volée</th>
+        <th scope="col">Meilleure volée</th>
+        <th scope="col">Finition</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr>
+          <th scope="row">{{ row.name }}</th>
+          <td>{{ row.average === null ? '-' : (row.average | number: '1.1-1') }}</td>
+          <td>{{ row.bestVisit }}</td>
+          <td>{{ row.bestFinish ?? '-' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <div class="row">
+    <button class="btn btn-main" (click)="rematch()">Revanche</button>
+    <button class="btn" (click)="leave()">Nouvelle partie</button>
+    <button class="btn" (click)="correct()">Corriger la dernière fléchette</button>
+  </div>
+</main>

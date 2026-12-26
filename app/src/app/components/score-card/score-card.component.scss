@@ -1,0 +1,81 @@
+:host {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  max-height: 130px;
+  min-height: 56px;
+  padding: 4px 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-deep);
+}
+
+.name {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last {
+  min-height: 1.4em;
+  color: var(--color-soft);
+  font-size: 15px;
+}
+
+.remaining {
+  font: 700 56px / 0.95 var(--font-title);
+}
+
+:host(.active) {
+  flex-grow: 2.6;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  max-height: 300px;
+  min-height: 190px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+
+  .last {
+    color: var(--color-ink-soft);
+  }
+
+  > div {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .last {
+    flex: none;
+  }
+
+  .remaining {
+    font-size: 190px;
+    line-height: 0.82;
+    text-align: center;
+  }
+}
+
+@media (orientation: portrait) {
+  :host {
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding: 6px 12px;
+  }
+
+  :host(.active) {
+    flex-grow: 1.8;
+    min-height: 0;
+
+    .remaining {
+      font-size: 104px;
+      text-align: left;
+    }
+  }
+}

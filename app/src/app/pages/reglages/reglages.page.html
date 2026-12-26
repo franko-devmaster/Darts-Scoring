@@ -1,38 +1,10 @@
 <main class="page">
-  <header>
+  <header class="page-head">
     <h1>Réglages</h1>
     <a class="btn" routerLink="/">Retour</a>
   </header>
 
-  <section>
-    <h2>Écran allumé</h2>
-    <p>Test : activez, puis laissez l’iPad sans le toucher plus longtemps que son verrouillage automatique.</p>
-    <div class="row">
-      @if (wakeLock.wanted()) {
-        <button class="btn" (click)="wakeLock.disable()">Arrêter le test</button>
-      } @else {
-        <button class="btn" (click)="wakeLock.enable()">Garder l’écran allumé</button>
-      }
-      <span role="status">
-        @switch (wakeLock.state()) {
-          @case ('on') {
-            Actif : l’écran ne doit pas s’éteindre.
-          }
-          @case ('refused') {
-            Refusé par l’iPad.
-          }
-          @case ('unsupported') {
-            Non disponible sur cet appareil.
-          }
-          @default {
-            Inactif.
-          }
-        }
-      </span>
-    </div>
-  </section>
-
-  <section>
+  <section class="block">
     <h2>Application</h2>
     <p>Version {{ build.version }} ({{ build.commit }})</p>
     <div class="row">

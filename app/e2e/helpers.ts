@@ -1,0 +1,60 @@
+import { expect, Page } from '@playwright/test';
+import { BOARD_ORDER, BOARD_RADII, polar, SECTOR_ANGLE } from '../src/app/game/board-geometry';
+
+export interface GameOptions {
+  start?: 501 | 301;
+  out?: 'Simple' | 'Double';
+  players?: string[];
+}
+
+export async function startGame(
+  page: Page,
+  { start = 501, out = 'Double', players = ['Anna', 'Marc'] }: GameOptions = {},
+): Promise<void> {
+  await page.goto('');
+  await page.getByRole('link', { name: `${start} Partie rapide` }).click();
+  await expect(page.getByRole('heading', { name: `Partie rapide ${start}` })).toBeVisible();
+  for (const player of players) {
+    await page.getByLabel('Prénom de l’invité').fill(player);
+    await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  }
+  await page.getByRole('button', { name: out, exact: true }).click();
+  await page.getByRole('button', { name: 'Commencer la partie' }).click();
+  await expect(page.getByRole('img', { name: 'Cible de fléchettes' })).toBeVisible();
+}
+
+/** Position à l'écran d'une zone : « T20 », « D16 », « 5 », « 25 », « 50 » ou « 0 » (bord noir). */
+export async function zonePosition(page: Page, label: string): Promise<{ x: number; y: number }> {
+  const box = await page.getByRole('img', { name: 'Cible de fléchettes' }).boundingBox();
+  if (!box) throw new Error('Cible introuvable');
+  const value = Number(label.replace(/[TD]/, ''));
+  const radius = label.startsWith('T')
+    ? 154
+    : label.startsWith('D')
+      ? 274
+      : ({ 50: 0, 25: 54, 0: 316 }[value] ?? 214);
+  const point = polar(
+    radius,
+    Math.max(
+      0,
+      BOARD_ORDER.findIndex((n) => n === value),
+    ) * SECTOR_ANGLE,
+  );
+  const scale = box.width / (2 * BOARD_RADII.edge);
+  return {
+    x: box.x + box.width / 2 + point.x * scale,
+    y: box.y + box.height / 2 + point.y * scale,
+  };
+}
+
+/** Touche la cible pour chaque fléchette : `throwDarts(page, 'T20 5 D16')`. */
+export async function throwDarts(page: Page, darts: string): Promise<void> {
+  for (const dart of darts.split(' ')) {
+    const { x, y } = await zonePosition(page, dart);
+    await page.touchscreen.tap(x, y);
+  }
+}
+
+export const activeCard = (page: Page) => page.locator('app-score-card[aria-current=true]');
+export const card = (page: Page, player: string) =>
+  page.locator('app-score-card').filter({ hasText: player });
