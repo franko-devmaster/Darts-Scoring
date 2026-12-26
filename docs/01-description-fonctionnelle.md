@@ -1,0 +1,157 @@
+# Fléchettes : description fonctionnelle
+
+Nom de travail : « Fléchettes ». Dépôt : `franko-devmaster/Darts-Scoring`.
+
+## 1. Vision
+
+Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près de la cible, partagé par tous les joueurs, en français. On touche sur une cible dessinée l'endroit où la fléchette est plantée ; l'application tient les scores, les manches, les sets et les statistiques.
+
+## 2. Périmètre
+
+**v1** : 501 et 301 en partie rapide, partie en sets, championnat du monde, joueurs enregistrés et invités, suggestion de sortie, statistiques, export et import.
+
+**Hors v1** : Cricket et autres jeux, adversaire virtuel, exercices, annonces vocales, second écran.
+
+**Exclu** : jeu à distance, comptes, synchronisation, intégration de Claude (pas de clé API).
+
+## 3. Exigences fonctionnelles
+
+### E1. Joueurs
+
+- F1.1 Un joueur enregistré est créé, renommé et supprimé **uniquement dans Réglages**, avec son seul prénom (16 caractères au plus).
+- F1.2 La suppression demande confirmation et efface aussi ses statistiques.
+- F1.3 Un invité s'ajoute pendant la préparation d'une partie. Rien n'est conservé pour lui après la partie, ni prénom ni fléchettes.
+- F1.4 Une partie réunit 1 à 4 joueurs, dans un ordre modifiable. Les joueurs enregistrés de la dernière partie sont préremplis.
+
+### E2. Préparer une partie
+
+- F2.1 **Partie rapide 501** et **Partie rapide 301** : une manche. La sortie, simple ou double, est demandée à chaque fois, sans présélection.
+- F2.2 **Partie en sets** : score de départ (501, 401, 301, 201, 101), sortie, sets à gagner (1 à 7), manches à gagner par set (1 à 5).
+- F2.3 Les valeurs par défaut de la partie en sets se modifient dans Réglages. Au départ : 501, sortie double, 2 sets, 3 manches.
+- F2.4 **Championnat du monde** : deux joueurs, 501, sortie double, 3 manches par set. Sets à gagner selon le tour : 1er et 2e, 3 ; 3e et 4e, 4 ; quart, 5 ; demi-finale, 6 ; finale, 7.
+- F2.5 Commencer une partie alors qu'une autre est en cours demande confirmation.
+
+### E3. Règles du jeu
+
+- F3.1 Entrée libre. Une volée compte trois fléchettes au plus.
+- F3.2 Volée annulée si le score passe sous zéro ; en sortie double, aussi si le reste vaut 1 ou si zéro est atteint sans double. Le joueur revient au score du début de la volée. Le 50 compte comme un double.
+- F3.3 La manche s'arrête dès que zéro est atteint valablement.
+- F3.4 Le premier joueur change à chaque manche, et à chaque set pour la première manche.
+- F3.5 Pas de règle d'écart, sauf au championnat du monde à partir du 2e tour : au set décisif, deux manches d'écart ; à 5-5, la 11e manche départage.
+
+### E4. Saisie et écran de jeu
+
+- F4.1 La cible dessinée est le seul moyen de saisir un score : zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
+- F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
+- F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
+- F4.4 Affichage : joueur actif en très grand, reste de chaque joueur, sets et manches, fléchettes et total de la volée, dernière volée.
+- F4.5 Passage automatique au joueur suivant, avec un résumé bref de la volée qui ne bloque pas la saisie.
+- F4.6 « Annuler » retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
+- F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
+- F4.8 L'écran reste allumé pendant la partie.
+- F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes.
+- F4.10 Abandonner demande confirmation ; la partie ne compte pas.
+
+### E5. Fin de partie
+
+- F5.1 Vainqueur et résumé par joueur : sets, manches, moyenne, meilleure volée, meilleure finition.
+- F5.2 « Revanche » (mêmes joueurs, même format), « Nouvelle partie », « Corriger la dernière fléchette ».
+- F5.3 La partie est archivée quand on quitte cet écran, pour que la correction reste possible.
+
+### E6. Statistiques par joueur enregistré
+
+| Statistique | Définition |
+|---|---|
+| Parties jouées et gagnées, sets et manches gagnés | Une partie à un joueur compte comme jouée, sans victoire, set ni manche |
+| Moyenne par volée | Points / fléchettes x 3 ; une volée annulée vaut 0 point pour 3 fléchettes |
+| Moyenne des 9 premières fléchettes | Trois premières volées de chaque manche |
+| Parts de triple 20, double 20, doubles, triples, loupées | Sur les fléchettes réellement lancées ; le 50 est un double |
+| Volées à 100+, 140+, 180 | Cumulatives : un 180 compte aussi dans 100+ et 140+ |
+| Meilleure finition, manche la plus courte | Par score de départ et type de sortie ; une volée annulée compte 3 fléchettes |
+| Réussite à la finition | Sortie double : doubles gagnants / fléchettes lancées avec un reste finissable en une fléchette (pair de 2 à 40, ou 50) |
+
+Ces statistiques portent sur les zones touchées, pas sur la zone visée.
+
+### E7. Données
+
+- F7.1 Export d'une sauvegarde JSON complète, avec numéro de version du format.
+- F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien.
+- F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis.
+
+## 4. Exigences non fonctionnelles
+
+- **Appareil** : iPad mini 6, iPadOS à jour. Paysage (1133 x 744) en priorité, portrait utilisable. Pas d'autre appareil visé.
+- **Hors ligne** : tout fonctionne sans réseau après l'installation.
+- **Lisibilité** : reste du joueur actif lisible depuis la ligne de lancer (2,37 m).
+- **Toucher** : boutons de 48 px au minimum ; anneaux double et triple d'environ 8 mm.
+- **Accessibilité** : contrastes 4.5:1, `prefers-reduced-motion` respecté.
+- **Style** : sobre, sans emoji.
+
+## 5. Modèle de données
+
+| Table | Contenu |
+|---|---|
+| `players` | `id`, `name`, `createdAt` |
+| `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` |
+| `results` | Une ligne par **joueur enregistré** et par partie terminée : `gameId`, `playerId`, date, configuration, partie en solo ou non, victoire, sets, manches, volées détaillées, manches gagnées |
+| `settings` | Valeurs par défaut, joueurs de la dernière partie, date du dernier export |
+
+- La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
+- **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les volées des joueurs enregistrés sont gardées.
+- Les statistiques ne sont jamais stockées.
+
+## 6. Intégration de Claude
+
+Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionner hors ligne. Coût d'API : nul.
+
+## 7. Stack et hébergement
+
+**Décision** : PWA Angular 22, Dexie (IndexedDB), GitHub Pages par GitHub Actions.
+
+| Alternative | Pourquoi pas |
+|---|---|
+| Application native iPadOS | Xcode et compte développeur, pour un gain faible ici |
+| TypeScript et Vite sans framework | Plus léger, mais perd les conventions et les outils éprouvés sur Ma Cave |
+| Backend et synchronisation | Un seul appareil : aucun besoin |
+
+**Ce que ce choix coûte** : données sur un seul iPad, donc export nécessaire ; dépôt public avec un compte GitHub gratuit ; vrai Safari validé seulement sur l'iPad.
+
+**Écart avec Ma Cave** : pas de `@ngx-translate`. Une seule langue est prévue, les textes restent dans les templates. Ajouter une langue plus tard demandera de les extraire.
+
+## 8. Décisions prises
+
+| Sujet | Décision |
+|---|---|
+| Saisie | Cible dessinée, sans boutons de chiffres ni de multiplicateur |
+| Claude | Aucune intégration |
+| Création de joueurs | Dans Réglages seulement |
+| Invités | Rien n'est conservé |
+| Sortie en partie rapide | Demandée à chaque partie |
+| Championnat du monde | Mode à part, deux joueurs, règle des deux manches d'écart |
+| Suggestion de sortie | Itération 2 |
+| Vocabulaire | « Manche » pour un leg (« jeu ») |
+
+## 9. Stratégie de test
+
+- **Vitest** : moteur de jeu, suggestion de sortie, géométrie de la cible, statistiques, repositories, export et import (aller-retour).
+- **Playwright** : au moins un parcours par itération, dimensions de l'iPad mini 6 en paysage et en portrait, rendu Chromium, tactile activé.
+- **Garde** dès l'itération 0 : aucun débordement horizontal, sur chaque écran.
+- **Sur l'iPad** : toucher réel, écran allumé, installation, mise à jour, hors ligne.
+
+## 10. Plan d'itérations
+
+| N° | Contenu | Recette sur l'iPad |
+|---|---|---|
+| 0 | Socle Angular, PWA installable, tokens, accueil, CI, déploiement, garde e2e | Installer depuis l'URL, couper le réseau, relancer : l'accueil s'affiche avec la version |
+| 1 | Partie rapide avec invités : cible, règles, annulation, reprise, écran allumé, fin de partie, revanche | Jouer un 501 à deux ; annuler après un changement de joueur ; fermer et reprendre ; ne pas toucher l'iPad 10 minutes : l'écran reste allumé |
+| 2 | Partie en sets, valeurs par défaut, championnat du monde, suggestion de sortie | Gagner une partie en 2 sets ; vérifier qui commence chaque manche ; suivre une sortie proposée |
+| 3 | Joueurs enregistrés dans Réglages, statistiques | Créer deux joueurs, jouer avec un invité : seuls les deux joueurs ont des statistiques |
+| 4 | Export, import, rappel, finitions | Exporter, supprimer un joueur, importer : tout est revenu |
+
+## 11. Avancement
+
+| Étape | État |
+|---|---|
+| Maquette cliquable (`docs/maquette/index.html`) | Écrans validés ; toucher réel sur l'iPad à confirmer |
+| Description fonctionnelle et `CLAUDE.md` | À valider |
+| Itérations 0 à 4 | À faire |
