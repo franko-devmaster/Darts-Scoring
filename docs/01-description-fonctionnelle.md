@@ -78,6 +78,11 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 - F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien.
 - F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis.
 
+### E8. Mise à jour de l'application
+
+- F8.1 Réglages affiche la version et permet de rechercher une mise à jour, avec un résultat toujours visible : à jour, nouvelle version prête, ou recherche impossible.
+- F8.2 Une nouvelle version ne s'installe qu'à la demande et ne perd aucune donnée. Elle est aussi signalée sur l'accueil.
+
 ## 4. Exigences non fonctionnelles
 
 - **Appareil** : iPad mini 6, iPadOS à jour. Paysage (1133 x 744) en priorité, portrait utilisable. Pas d'autre appareil visé.
@@ -154,5 +159,6 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 |---|---|
 | Maquette cliquable (`docs/maquette/index.html`) | Écrans validés ; toucher réel sur l'iPad à confirmer |
 | Description fonctionnelle et `CLAUDE.md` | Rédigés |
-| Itération 0 (0.0.1) | Livrée, recette sur l'iPad à faire. Ajout : test de l'écran allumé dans Réglages, retiré à l'itération 1 |
+| Itération 0 (0.0.1) | Livrée et déployée. Ajout : test de l'écran allumé dans Réglages, retiré à l'itération 1 |
+| 0.0.2 | Recherche et installation d'une mise à jour depuis Réglages |
 | Itérations 1 à 4 | À faire |
