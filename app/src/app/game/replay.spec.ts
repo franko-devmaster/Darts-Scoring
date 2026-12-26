@@ -104,6 +104,48 @@ describe('replay', () => {
     expect(sut).toMatchObject({ sets: [1, 0], legs: [0, 0], set: 1, leg: 0, turn: 1 });
   });
 
+  it('when a volley wins a leg or a set should tell which', () => {
+    const { visits } = play({ start: 40, legs: 2, sets: 2 }, 1, 'D20 0 D20');
+    expect(visits.map((visit) => visit.won)).toEqual(['leg', 'set']);
+  });
+
+  describe('with two clear legs in the deciding set', () => {
+    /** Chaque chiffre est le gagnant d'une manche de 40 points. */
+    const legs = (winners: string, config: Partial<GameConfig> = {}) => {
+      const rules = { ...quick, start: 40, legs: 3, sets: 2, twoClearLegs: true, ...config };
+      const thrown: Dart[] = [];
+      for (const winner of winners) {
+        while (replay(rules, 2, thrown).turn !== Number(winner)) thrown.push(...darts('0 0 0'));
+        thrown.push(...darts('D20'));
+      }
+      return replay(rules, 2, thrown);
+    };
+    const oneSetEach = '000111';
+
+    it('when the set is not the deciding one should win it by one leg', () => {
+      expect(legs('01010')).toMatchObject({ sets: [1, 0], legs: [0, 0] });
+    });
+
+    it('when leading 3-0 or 3-1 should win', () => {
+      expect(legs(oneSetEach + '000').winner).toBe(0);
+      expect(legs(oneSetEach + '0100').winner).toBe(0);
+    });
+
+    it('when leading 3-2 should go on, then win at 4-2', () => {
+      expect(legs(oneSetEach + '01010')).toMatchObject({ winner: null, legs: [3, 2] });
+      expect(legs(oneSetEach + '010100').winner).toBe(0);
+    });
+
+    it('when at 5-5 should let the eleventh leg decide', () => {
+      expect(legs(oneSetEach + '0101010101')).toMatchObject({ winner: null, legs: [5, 5] });
+      expect(legs(oneSetEach + '01010101011').winner).toBe(1);
+    });
+
+    it('when the rule is off should win at 3-2', () => {
+      expect(legs(oneSetEach + '01010', { twoClearLegs: false }).winner).toBe(0);
+    });
+  });
+
   it('when the last dart is removed should restore the state before a leg win', () => {
     const before = play({ start: 40, legs: 2 }, 2, '0');
     const after = darts('0 D20').slice(0, -1);

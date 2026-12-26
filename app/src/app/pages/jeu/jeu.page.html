@@ -4,6 +4,10 @@
       @if (store.game(); as game) {
         <p>
           {{ game.config.start }}, sortie {{ game.config.out === 'double' ? 'double' : 'simple' }}
+          @if (store.multi()) {
+            <br />Set {{ (store.state()?.set ?? 0) + 1 }}, manche
+            {{ (store.state()?.leg ?? 0) + 1 }}
+          }
         </p>
       }
       <button class="btn" (click)="quit.open()">Quitter</button>
@@ -16,11 +20,14 @@
           [remaining]="card.remaining"
           [active]="card.active"
           [lastVisit]="card.lastVisit"
+          [tally]="card.tally"
         />
       }
     </div>
 
-    <p class="recap" [class.bust]="recap()?.bust" role="status">{{ recap()?.text }}</p>
+    <p class="recap" [class.bust]="recap()?.bust" [class.won]="recap()?.won" role="status">
+      {{ recap()?.text }}
+    </p>
     @if (store.saveFailed()) {
       <p class="recap bust" role="alert">Sauvegarde impossible : ne fermez pas l’application.</p>
     }
@@ -28,7 +35,12 @@
     <div class="controls">
       <div class="volley">
         @for (slot of slots(); track $index) {
-          <span class="slot" [class.aiming]="slot.aiming">{{ slot.label }}</span>
+          <span class="slot" [class.aiming]="slot.aiming" [class.advice]="slot.advice">
+            @if (slot.advice) {
+              <small>Sortie</small>
+            }
+            {{ slot.label }}
+          </span>
         }
         <span class="slot total" aria-label="Total de la volée">{{ total() }}</span>
       </div>

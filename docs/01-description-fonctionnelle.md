@@ -50,7 +50,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 - F4.6 « Annuler » retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
 - F4.8 L'écran reste allumé pendant la partie.
-- F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes.
+- F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes, dans les cases libres de la volée.
 - F4.10 « Quitter » propose de mettre en pause, d'abandonner ou de continuer. Une partie abandonnée est effacée et ne compte pas.
 
 ### E5. Fin de partie
@@ -162,5 +162,6 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Description fonctionnelle et `CLAUDE.md` | Rédigés |
 | Itération 0 (0.0.1) | Livrée et déployée. Écran allumé vérifié sur l'iPad ; son bouton de test est retiré à l'itération 1 |
 | 0.0.2 | Recherche et installation d'une mise à jour depuis Réglages |
-| Itération 1 (0.1.0) | Livrée, recette sur l'iPad à faire |
-| Itérations 2 à 4 | À faire |
+| Itération 1 (0.1.0) | Livrée et acceptée |
+| Itération 2 (0.2.0) | Livrée, recette sur l'iPad à faire |
+| Itérations 3 et 4 | À faire |

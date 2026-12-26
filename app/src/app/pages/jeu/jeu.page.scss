@@ -56,6 +56,11 @@ header {
   text-overflow: ellipsis;
   white-space: nowrap;
 
+  &.won {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
   &.bust {
     background: var(--color-red);
     color: var(--color-white);
@@ -95,6 +100,18 @@ header {
     border-color: var(--color-cream);
     background: var(--color-cream);
     color: var(--color-ink);
+  }
+
+  &.advice {
+    align-content: center;
+    border-style: dashed;
+    color: var(--color-soft);
+    font-size: 22px;
+    line-height: 1.05;
+
+    small {
+      font: 500 13px / 1.1 var(--font-text);
+    }
   }
 
   &.total {

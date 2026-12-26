@@ -1,4 +1,3 @@
-import 'fake-indexeddb/auto';
 import { TestBed } from '@angular/core/testing';
 import { CurrentGameRepository } from '../db/current-game.repository';
 import { FlechettesDb } from '../db/flechettes-db';

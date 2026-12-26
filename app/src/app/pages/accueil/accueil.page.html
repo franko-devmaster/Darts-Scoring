@@ -11,10 +11,15 @@
       <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/301"
         ><span class="name">301</span>Partie rapide</a
       >
-      <button class="btn mode wide" disabled><span class="name">Partie en sets</span></button>
-      <button class="btn mode wide" disabled><span class="name">Championnat du monde</span></button>
+      <a class="btn mode wide" routerLink="/partie-en-sets"
+        ><span class="name">Partie en sets</span
+        ><span class="soft">Nombre de sets et de manches au choix</span></a
+      >
+      <a class="btn mode wide" routerLink="/championnat"
+        ><span class="name">Championnat du monde</span
+        ><span class="soft">501, sortie double, à deux joueurs</span></a
+      >
     </div>
-    <p class="soft">Les parties en sets et le championnat arrivent avec la prochaine version.</p>
     <div class="row">
       <a class="btn" routerLink="/reglages">Réglages</a>
       @if (update.ready()) {

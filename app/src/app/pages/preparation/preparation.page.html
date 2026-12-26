@@ -1,6 +1,6 @@
 <main class="page">
   <header class="page-head">
-    <h1>Partie rapide {{ start() }}</h1>
+    <h1>{{ title() }}</h1>
     <a class="btn" routerLink="/">Retour</a>
   </header>
 
@@ -37,32 +37,35 @@
         <button class="btn">Ajouter un invité</button>
       </form>
     }
-    <p class="soft">1 à 4 joueurs. Rien n’est conservé pour un invité.</p>
+    <p class="soft">
+      {{ maxPlayers() === 2 ? 'Deux joueurs.' : '1 à 4 joueurs.' }} Rien n’est conservé pour un
+      invité.
+    </p>
   </section>
 
-  <section class="block">
-    <h2>Sortie</h2>
-    <div class="row">
-      <button
-        class="btn"
-        [class.btn-on]="out() === 'single'"
-        [attr.aria-pressed]="out() === 'single'"
-        (click)="out.set('single')"
-      >
-        Simple
-      </button>
-      <button
-        class="btn"
-        [class.btn-on]="out() === 'double'"
-        [attr.aria-pressed]="out() === 'double'"
-        (click)="out.set('double')"
-      >
-        Double
-      </button>
-    </div>
-  </section>
+  @switch (mode()) {
+    @case ('rapide') {
+      <app-choice label="Sortie" [options]="outs" [(value)]="out" />
+    }
+    @case ('sets') {
+      <app-sets-form [(config)]="setsConfig" />
+    }
+    @case ('championnat') {
+      <app-choice label="Tour" [options]="rounds" [(value)]="round" />
+      @if (config(); as format) {
+        <p>
+          501, sortie double, {{ format.sets }} sets à gagner, {{ format.legs }} manches par set.
+          @if (format.twoClearLegs) {
+            Au set décisif, il faut deux manches d’écart ; à 5-5, la 11e manche départage.
+          } @else {
+            Pas de règle des deux manches d’écart au 1er tour.
+          }
+        </p>
+      }
+    }
+  }
 
-  <div class="row">
+  <div class="row action">
     <button
       class="btn btn-main"
       [disabled]="!!missing()"
