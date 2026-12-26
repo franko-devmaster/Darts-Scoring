@@ -1,9 +1,25 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Dexie, Table } from 'dexie';
 import { Dart, GameConfig } from '../game/replay';
+import { PlayerResult } from '../game/stats';
+
+export interface Player {
+  id: number;
+  name: string;
+  createdAt: string;
+}
 
 export interface GamePlayer {
+  /** Absent pour un invité. */
+  id?: number;
   name: string;
+}
+
+/** Partie terminée d'un joueur enregistré. */
+export interface Result extends PlayerResult {
+  id?: number;
+  playerId: number;
+  date: string;
 }
 
 /** Partie en cours. Les fléchettes sont la seule source, tout le reste vient de `replay()`. */
@@ -21,10 +37,15 @@ export class FlechettesDb extends Dexie implements OnDestroy {
   /** Une ligne par réglage, sous sa clé. */
   readonly settings!: Table<unknown, string>;
 
+  readonly players!: Table<Player, number>;
+
+  readonly results!: Table<Result, number>;
+
   constructor() {
     super('flechettes');
     this.version(1).stores({ currentGame: '' });
     this.version(2).stores({ settings: '' });
+    this.version(3).stores({ players: '++id', results: '++id, playerId' });
   }
 
   ngOnDestroy(): void {

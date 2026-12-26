@@ -81,6 +81,15 @@ export class BoardComponent {
     if (event.pointerId === this.pointer) this.release();
   }
 
+  /**
+   * Sans cela, le navigateur envoie un clic après le toucher. La fléchette gagnante ayant déjà
+   * affiché l'écran de fin, ce clic tomberait sur un de ses boutons. À annuler dès le contact :
+   * au lever, la cible n'existe plus quand `touchend` arrive.
+   */
+  protected noClick(event: TouchEvent): void {
+    if (this.interactive() && event.cancelable) event.preventDefault();
+  }
+
   private aim(event: PointerEvent): void {
     const zone = zoneAt(this.toBoard(event));
     this.zone.set(zone);

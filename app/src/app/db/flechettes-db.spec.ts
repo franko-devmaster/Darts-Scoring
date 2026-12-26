@@ -14,5 +14,6 @@ describe('FlechettesDb', () => {
     const sut = TestBed.inject(FlechettesDb);
     expect(await sut.currentGame.get(1)).toEqual(game);
     expect(await sut.settings.count()).toBe(0);
+    expect(await sut.players.count()).toBe(0);
   });
 });

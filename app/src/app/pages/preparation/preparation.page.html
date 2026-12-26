@@ -8,22 +8,31 @@
     <h2>Joueurs, dans l’ordre de jeu</h2>
     @for (player of players(); track $index) {
       <div class="player">
-        <span class="name">{{ $index + 1 }}. {{ player }}</span>
-        <span class="soft">Invité</span>
+        <span class="name">{{ $index + 1 }}. {{ player.name }}</span>
+        @if (!player.id) {
+          <span class="soft">Invité</span>
+        }
         <button
           class="btn"
           [disabled]="$first"
-          [attr.aria-label]="'Monter ' + player"
+          [attr.aria-label]="'Monter ' + player.name"
           (click)="moveUp($index)"
         >
           Monter
         </button>
-        <button class="btn" [attr.aria-label]="'Retirer ' + player" (click)="remove($index)">
+        <button class="btn" [attr.aria-label]="'Retirer ' + player.name" (click)="remove($index)">
           Retirer
         </button>
       </div>
     }
     @if (!full()) {
+      @if (available().length) {
+        <div class="row">
+          @for (player of available(); track player.id) {
+            <button class="btn" (click)="add(player)">Ajouter {{ player.name }}</button>
+          }
+        </div>
+      }
       <form class="row" (submit)="$event.preventDefault(); addGuest()">
         <input
           class="field"
@@ -40,6 +49,9 @@
     <p class="soft">
       {{ maxPlayers() === 2 ? 'Deux joueurs.' : '1 à 4 joueurs.' }} Rien n’est conservé pour un
       invité.
+      @if (!registered.players().length) {
+        Les joueurs s’enregistrent dans les réglages.
+      }
     </p>
   </section>
 

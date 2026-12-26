@@ -1,0 +1,26 @@
+/* Au-delà de quelques joueurs, le tableau défile sous la colonne des intitulés. */
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--color-bg);
+  font-weight: 500;
+  text-align: left;
+}

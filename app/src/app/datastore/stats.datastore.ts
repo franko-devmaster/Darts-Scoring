@@ -1,0 +1,37 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Result } from '../db/flechettes-db';
+import { ResultRepository } from '../db/result.repository';
+import { playerStats } from '../game/stats';
+import { GameDatastore } from './game.datastore';
+import { PlayerDatastore } from './player.datastore';
+
+@Injectable({ providedIn: 'root' })
+export class StatsDatastore {
+  private readonly repository = inject(ResultRepository);
+  private readonly game = inject(GameDatastore);
+  private readonly players = inject(PlayerDatastore);
+  private readonly results = signal<Result[]>([]);
+  private readonly _loadFailed = signal(false);
+
+  readonly loadFailed = this._loadFailed.asReadonly();
+  readonly empty = computed(() => !this.results().length);
+  /** Une entrée par joueur enregistré, même sans partie. */
+  readonly stats = computed(() =>
+    this.players.players().map(({ id, name }) => ({
+      id,
+      name,
+      stats: playerStats(this.results().filter((result) => result.playerId === id)),
+    })),
+  );
+
+  async load(): Promise<void> {
+    try {
+      // La partie qu'on vient de quitter est peut-être encore en cours d'archivage.
+      await this.game.saved();
+      this.results.set(await this.repository.all());
+      this._loadFailed.set(false);
+    } catch {
+      this._loadFailed.set(true);
+    }
+  }
+}

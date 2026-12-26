@@ -1,0 +1,48 @@
+<main class="page">
+  <header class="page-head">
+    <h1>Statistiques</h1>
+    <a class="btn" routerLink="/">Retour</a>
+  </header>
+
+  @if (store.loadFailed()) {
+    <p role="alert">Lecture des statistiques impossible sur cet appareil.</p>
+  }
+  @if (store.stats().length) {
+    @if (store.empty()) {
+      <p class="soft">Terminez une partie pour remplir ce tableau.</p>
+    }
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Joueur</th>
+            @for (player of store.stats(); track player.id) {
+              <th scope="col">{{ player.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (player of store.stats(); track player.id) {
+                <td>
+                  @for (value of row.values(player.stats); track value) {
+                    <div>{{ value }}</div>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="soft">
+      Calculées sur les parties terminées, d’après les zones touchées. Une partie jouée seul compte
+      comme jouée, jamais comme gagnée.
+    </p>
+  } @else {
+    <p>Aucun joueur enregistré. Ajoutez-en un dans les réglages.</p>
+    <div class="row"><a class="btn btn-main" routerLink="/reglages">Ouvrir les réglages</a></div>
+  }
+</main>

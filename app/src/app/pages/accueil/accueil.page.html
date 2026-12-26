@@ -21,6 +21,7 @@
       >
     </div>
     <div class="row">
+      <a class="btn" routerLink="/statistiques">Statistiques</a>
       <a class="btn" routerLink="/reglages">Réglages</a>
       @if (update.ready()) {
         <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>

@@ -1,7 +1,8 @@
 import { expect, Page, test } from '@playwright/test';
-import { addGuests, begin, option, startGame, throwDarts } from './helpers';
+import { addGuests, begin, option, register, startGame, throwDarts } from './helpers';
 
 const open = (path: string) => async (page: Page) => void (await page.goto(path));
+const many = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Bartholomé-Jean', 'Wilhelmina-Rose', 'Léo'];
 const four = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Léo'];
 
 /** Tout nouvel écran s'ajoute ici. */
@@ -10,7 +11,27 @@ const screens: { name: string; prepare: (page: Page) => Promise<void>; shows: st
   { name: 'Préparation', prepare: open('partie-rapide/501'), shows: 'Partie rapide 501' },
   { name: 'Partie en sets', prepare: open('partie-en-sets'), shows: 'Partie en sets' },
   { name: 'Championnat', prepare: open('championnat'), shows: 'Championnat du monde' },
-  { name: 'Réglages', prepare: open('reglages'), shows: 'Réglages' },
+  {
+    name: 'Réglages',
+    prepare: (page) => register(page, many),
+    shows: 'Supprimer',
+  },
+  {
+    name: 'Statistiques',
+    prepare: async (page) => {
+      await register(page, many);
+      await page.goto('statistiques');
+    },
+    shows: 'Maximilienne-Zoé',
+  },
+  {
+    name: 'Préparation avec joueurs enregistrés',
+    prepare: async (page) => {
+      await register(page, many);
+      await page.goto('partie-en-sets');
+    },
+    shows: 'Ajouter Maximilienne-Zoé',
+  },
   { name: 'Jeu', prepare: (page) => startGame(page, { players: four }), shows: 'Maximilienne-Zoé' },
   {
     name: 'Fin',

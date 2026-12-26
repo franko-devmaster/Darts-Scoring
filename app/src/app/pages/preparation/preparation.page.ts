@@ -13,7 +13,9 @@ import { ChoiceComponent, OUT_OPTIONS } from '../../components/choice/choice.com
 import { DialogComponent } from '../../components/dialog/dialog.component';
 import { SetsFormComponent } from '../../components/sets-form/sets-form.component';
 import { GameDatastore } from '../../datastore/game.datastore';
+import { PlayerDatastore } from '../../datastore/player.datastore';
 import { SettingsDatastore } from '../../datastore/settings.datastore';
+import { GamePlayer } from '../../db/flechettes-db';
 import { Checkout, GameConfig } from '../../game/replay';
 import { WORLD_CHAMPIONSHIP_ROUNDS, worldChampionshipConfig } from '../../game/world-championship';
 
@@ -33,6 +35,7 @@ export class PreparationPage {
 
   private readonly store = inject(GameDatastore);
   private readonly settings = inject(SettingsDatastore);
+  protected readonly registered = inject(PlayerDatastore);
   private readonly router = inject(Router);
 
   protected readonly outs = OUT_OPTIONS;
@@ -42,7 +45,18 @@ export class PreparationPage {
   }));
 
   protected readonly guestName = new FormControl('', { nonNullable: true });
-  protected readonly players = signal<string[]>([]);
+  /** Au départ, les joueurs enregistrés de la dernière partie. */
+  protected readonly players = linkedSignal<GamePlayer[]>(() =>
+    this.settings
+      .lastPlayers()
+      .flatMap((id) => this.registered.players().find((player) => player.id === id) ?? [])
+      .slice(0, this.maxPlayers()),
+  );
+  protected readonly available = computed(() =>
+    this.registered
+      .players()
+      .filter(({ id }) => !this.players().some((player) => player.id === id)),
+  );
   protected readonly out = signal<Checkout | null>(null);
   protected readonly round = signal<number | null>(0);
   protected readonly setsConfig = linkedSignal(() => this.settings.setsDefaults());
@@ -77,10 +91,14 @@ export class PreparationPage {
     return this.config() ? '' : 'Choisissez la sortie.';
   });
 
+  protected add(player: GamePlayer): void {
+    if (!this.full()) this.players.update((players) => [...players, player]);
+  }
+
   protected addGuest(): void {
     const name = this.guestName.value.trim();
     if (!name || this.full()) return;
-    this.players.update((players) => [...players, name]);
+    this.add({ name });
     this.guestName.reset();
   }
 
@@ -99,10 +117,9 @@ export class PreparationPage {
   protected begin(): void {
     const config = this.config();
     if (!config || this.missing()) return;
-    void this.store.start(
-      config,
-      this.players().map((name) => ({ name })),
-    );
+    const players = this.players();
+    void this.store.start(config, players);
+    void this.settings.setLastPlayers(players.flatMap(({ id }) => id ?? []));
     void this.router.navigateByUrl('/jeu');
   }
 }

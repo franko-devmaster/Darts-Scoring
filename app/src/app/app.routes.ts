@@ -6,6 +6,7 @@ import { FinPage } from './pages/fin/fin.page';
 import { JeuPage } from './pages/jeu/jeu.page';
 import { PreparationPage } from './pages/preparation/preparation.page';
 import { ReglagesPage } from './pages/reglages/reglages.page';
+import { StatistiquesPage } from './pages/statistiques/statistiques.page';
 
 /** `/jeu` demande une partie en cours, `/fin` une partie gagnée. */
 const gameGuard =
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'championnat', component: PreparationPage, data: { mode: 'championnat' } },
   { path: 'jeu', component: JeuPage, canActivate: [gameGuard(false)] },
   { path: 'fin', component: FinPage, canActivate: [gameGuard(true)] },
+  { path: 'statistiques', component: StatistiquesPage },
   { path: 'reglages', component: ReglagesPage },
   { path: '**', redirectTo: '' },
 ];

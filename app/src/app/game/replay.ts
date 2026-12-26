@@ -22,6 +22,8 @@ export interface GameConfig {
 
 export interface Visit {
   player: number;
+  /** Rang de la manche dans la partie, tous sets confondus. */
+  leg: number;
   darts: Dart[];
   /** 0 si la volée est annulée. */
   score: number;
@@ -104,7 +106,8 @@ export function replay(config: GameConfig, playerCount: number, darts: readonly 
 
     const used = bust ? 3 : state.volley.length;
     const score = bust ? 0 : dartsTotal(state.volley);
-    const visit: Visit = { player, darts: state.volley, score, bust, used, won: null };
+    const leg = state.wins.length;
+    const visit: Visit = { player, leg, darts: state.volley, score, bust, used, won: null };
     state.visits.push(visit);
     state.volley = [];
     legDarts[player] += used;
