@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { activeCard, addGuests, begin, card, option, throwDarts } from './helpers';
+import { activeCard, addGuests, begin, card, option, throwDarts, saved } from './helpers';
 
 const recap = (page: Page) => page.getByRole('status');
 
@@ -47,6 +47,7 @@ test('les valeurs par défaut se règlent, et la partie ne les modifie pas', asy
   await option(page, 'Score de départ', '301').click();
   await option(page, 'Sets à gagner pour la partie', '4').click();
 
+  await saved(page);
   await page.goto('partie-en-sets');
   await expect(option(page, 'Score de départ', '301')).toHaveAttribute('aria-pressed', 'true');
   await expect(option(page, 'Sets à gagner pour la partie', '4')).toHaveAttribute(
@@ -57,6 +58,7 @@ test('les valeurs par défaut se règlent, et la partie ne les modifie pas', asy
   await option(page, 'Score de départ', '101').click();
   await begin(page);
 
+  await saved(page);
   await page.goto('partie-en-sets');
   await expect(option(page, 'Score de départ', '301')).toHaveAttribute('aria-pressed', 'true');
 });

@@ -130,6 +130,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
 - `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible
 - `src/test-setup.ts` charge `fake-indexeddb` pour tous les tests unitaires
+- `saved(page)` avant tout `goto` ou `reload` qui suit une écriture, `toHaveCount` avant de mesurer une liste : sinon le test échoue une fois sur plusieurs
 - Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`
 - URL : https://franko-devmaster.github.io/Darts-Scoring/ (Pages à activer une fois, source « GitHub Actions »)
 
