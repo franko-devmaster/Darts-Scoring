@@ -1,0 +1,19 @@
+<main>
+  <div class="menu">
+    <h1>Fléchettes</h1>
+    <div class="modes">
+      <button class="btn mode" disabled><span class="name">501</span>Partie rapide</button>
+      <button class="btn mode" disabled><span class="name">301</span>Partie rapide</button>
+      <button class="btn mode wide" disabled><span class="name">Partie en sets</span></button>
+      <button class="btn mode wide" disabled><span class="name">Championnat du monde</span></button>
+    </div>
+    <p class="soft">Les parties arrivent avec les prochaines versions.</p>
+    <div class="row">
+      <a class="btn" routerLink="/reglages">Réglages</a>
+      @if (update.ready()) {
+        <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
+      }
+    </div>
+  </div>
+  <app-board />
+</main>

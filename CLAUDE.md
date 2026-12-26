@@ -19,7 +19,9 @@ Documents de référence :
 - angular-eslint, OnPush et `no-explicit-any` en erreur
 - GitHub Actions vers GitHub Pages
 
-## Structure prévue
+## Structure
+
+Cible à terme ; les dossiers se créent quand ils servent.
 
 ```
 app/
@@ -114,6 +116,10 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - À chaque PR : § 11 de la description, et ce fichier si une convention change
 - Commits : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore. Scopes : jeu, cible, joueurs, stats, reglages, db, pwa, ci, docs, maquette
 - Pas de force-push sur `main`, pas de `--no-verify`
+- `npm run build:pages` construit sous `/Darts-Scoring/` et copie `index.html` en `404.html` pour les routes profondes. Le commit affiché dans Réglages vient de `BUILD_COMMIT`
+- `npm run icons` régénère icônes et écrans de lancement
+- `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
+- Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`
 - URL : https://franko-devmaster.github.io/Darts-Scoring/ (Pages à activer une fois, source « GitHub Actions »)
 
 ## Collaboration

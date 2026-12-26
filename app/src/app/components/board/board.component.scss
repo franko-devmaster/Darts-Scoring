@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+path,
+.outer-bull,
+.bull {
+  stroke: var(--color-board-wire);
+  stroke-width: 1.6;
+}
+
+.edge {
+  fill: var(--color-board-edge);
+}
+
+.single.even {
+  fill: var(--color-board-black);
+}
+
+.single.odd {
+  fill: var(--color-board-cream);
+}
+
+.multiple.even,
+.bull {
+  fill: var(--color-red);
+}
+
+.multiple.odd,
+.outer-bull {
+  fill: var(--color-board-green);
+}
+
+text {
+  fill: var(--color-white);
+  font: 700 42px var(--font-title);
+  text-anchor: middle;
+}

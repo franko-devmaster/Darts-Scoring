@@ -153,5 +153,6 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Étape | État |
 |---|---|
 | Maquette cliquable (`docs/maquette/index.html`) | Écrans validés ; toucher réel sur l'iPad à confirmer |
-| Description fonctionnelle et `CLAUDE.md` | À valider |
-| Itérations 0 à 4 | À faire |
+| Description fonctionnelle et `CLAUDE.md` | Rédigés |
+| Itération 0 (0.0.1) | Livrée, recette sur l'iPad à faire. Ajout : test de l'écran allumé dans Réglages, retiré à l'itération 1 |
+| Itérations 1 à 4 | À faire |
