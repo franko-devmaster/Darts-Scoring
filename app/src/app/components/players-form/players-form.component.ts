@@ -48,7 +48,7 @@ const MESSAGES: Record<PlayerError, string> = {
         autocomplete="off"
         enterkeyhint="done"
       />
-      <button class="btn">Ajouter un joueur</button>
+      <button class="btn btn-main">Ajouter un joueur</button>
     </form>
     @if (message()) {
       <p role="alert">{{ message() }}</p>
@@ -57,7 +57,7 @@ const MESSAGES: Record<PlayerError, string> = {
       #confirm
       [question]="'Supprimer ' + (removing()?.name ?? '') + ' et toutes ses statistiques ?'"
     >
-      <button class="btn btn-main" (click)="remove()">Supprimer</button>
+      <button class="btn btn-danger" (click)="remove()">Supprimer</button>
       <button class="btn btn-plain">Annuler</button>
     </app-dialog>
   `,

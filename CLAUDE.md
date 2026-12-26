@@ -68,21 +68,22 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | Token | Valeur | Usage |
 |---|---|---|
 | `--color-bg` | `#12382b` | Fond |
-| `--color-deep` | `#0b261d` | Panneaux, boutons |
+| `--color-deep` | `#0b261d` | Panneaux, champs de saisie |
 | `--color-line` | `#3c6354` | Bordures |
 | `--color-cream` | `#f5ecd7` | Texte, joueur actif, sélection |
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
 | `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
-| `--color-red` | `#c5301f` | Action principale, abandon, volée annulée, cible |
-| `--color-go` | `#8fd6a4` | « Continuer » |
+| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, cible. Jamais une action normale |
+| `--color-button` | `#9cc4ac` | Boutons : fond du principal (libellé `--color-deep`), contour et libellé du secondaire |
 | `--color-pause` | `#a9d3ee` | « Mettre en pause » |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
 | `--color-board-cream` | `#efe3c4` | Cible |
 
 - Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
-- Les listes de joueurs restent sur une seule colonne, aussi en paysage. Les modes de l'accueil ne sont pas en rouge
+- Les listes de joueurs restent sur une seule colonne, aussi en paysage.
+- Deux styles de boutons : `.btn` secondaire (contour, sans fond), `.btn.btn-main` principal (fond clair). Seuls les champs ont un fond foncé. `.btn-danger` pour ce qui efface
 - Cartes des joueurs de même taille ; l'actif se distingue par la couleur et un libellé
 - Actions répétées dans une liste : bouton icône (`app-icon`, `.btn-icon`) avec `aria-label`
 - Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji

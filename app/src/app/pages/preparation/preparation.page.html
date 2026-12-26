@@ -40,7 +40,7 @@
           autocomplete="off"
           enterkeyhint="done"
         />
-        <button class="btn btn-icon" [disabled]="full()" aria-label="Ajouter l’invité">
+        <button class="btn btn-icon btn-main" [disabled]="full()" aria-label="Ajouter l’invité">
           <app-icon name="add" />
         </button>
       </form>
@@ -114,7 +114,7 @@
   </div>
 
   <app-dialog #replace question="Une partie est déjà en cours. La remplacer ?">
-    <button class="btn btn-main" (click)="begin()">Remplacer</button>
+    <button class="btn btn-danger" (click)="begin()">Remplacer</button>
     <button class="btn btn-plain">Annuler</button>
   </app-dialog>
 </main>

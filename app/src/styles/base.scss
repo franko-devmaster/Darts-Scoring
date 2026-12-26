@@ -49,16 +49,17 @@ p {
   margin: 0;
 }
 
+/* Bouton secondaire, le style par défaut : un contour, sans le fond foncé des champs de saisie. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--touch);
   padding: 8px 16px;
-  border: 1px solid var(--color-line);
+  border: 2px solid var(--color-button);
   border-radius: var(--radius);
-  background: var(--color-deep);
-  color: var(--color-cream);
+  background: none;
+  color: var(--color-button);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -81,7 +82,15 @@ p {
   padding: 0;
 }
 
+/* Bouton principal. */
 .btn-main {
+  border-color: var(--color-button);
+  background: var(--color-button);
+  color: var(--color-deep);
+}
+
+/* Efface ou remplace des données. */
+.btn-danger {
   border-color: var(--color-red);
   background: var(--color-red);
   color: var(--color-white);
@@ -159,12 +168,6 @@ p {
   flex: 1 1 100%;
   min-height: 60px;
   font-size: 19px;
-}
-
-.btn-go {
-  border-color: var(--color-go);
-  background: var(--color-go);
-  color: var(--color-ink);
 }
 
 .btn-pause {

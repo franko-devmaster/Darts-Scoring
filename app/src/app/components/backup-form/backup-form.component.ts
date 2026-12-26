@@ -33,7 +33,7 @@ const count = (value: number, one: string, many: string) => `${value} ${value > 
       }
     </p>
     <div class="row">
-      <button class="btn" (click)="save()">Sauvegarder</button>
+      <button class="btn btn-main" (click)="save()">Sauvegarder</button>
       <button class="btn" (click)="pick(file)">Restaurer une sauvegarde</button>
       <input
         #file
@@ -46,7 +46,7 @@ const count = (value: number, one: string, many: string) => `${value} ${value > 
     </div>
     <p role="status" data-testid="sauvegarde">{{ message() }}</p>
     <app-dialog #confirm [question]="question()">
-      <button class="btn btn-main" (click)="restore()">Remplacer</button>
+      <button class="btn btn-danger" (click)="restore()">Remplacer</button>
       <button class="btn btn-plain">Annuler</button>
     </app-dialog>
   `,

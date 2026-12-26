@@ -64,8 +64,8 @@
     #quit
     question="Quitter la partie ? Abandonnée, elle est effacée. En pause, elle se reprend depuis l’accueil."
   >
-    <button class="btn btn-wide btn-go">Continuer</button>
-    <button class="btn btn-wide btn-main" (click)="abandon()">Abandonner</button>
+    <button class="btn btn-wide btn-main">Continuer</button>
+    <button class="btn btn-wide btn-danger" (click)="abandon()">Abandonner</button>
     <button class="btn btn-wide btn-pause" (click)="pause()">Mettre en pause</button>
   </app-dialog>
 </main>
