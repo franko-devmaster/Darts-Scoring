@@ -53,13 +53,7 @@ export class PreparationPage {
   }));
 
   protected readonly guestName = new FormControl('', { nonNullable: true });
-  /** Au départ, les joueurs enregistrés de la dernière partie. */
-  protected readonly players = linkedSignal<GamePlayer[]>(() =>
-    this.settings
-      .lastPlayers()
-      .flatMap((id) => this.registered.players().find((player) => player.id === id) ?? [])
-      .slice(0, this.maxPlayers()),
-  );
+  protected readonly players = signal<GamePlayer[]>([]);
   protected readonly available = computed(() =>
     this.registered
       .players()
@@ -127,7 +121,6 @@ export class PreparationPage {
     if (!config || this.missing()) return;
     const players = this.players();
     void this.store.start(config, players);
-    void this.settings.setLastPlayers(players.flatMap(({ id }) => id ?? []));
     void this.router.navigateByUrl('/jeu');
   }
 }

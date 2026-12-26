@@ -21,7 +21,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 - F1.1 Un joueur enregistré est créé, renommé et supprimé **uniquement dans Réglages**, avec son seul prénom (16 caractères au plus).
 - F1.2 La suppression demande confirmation et efface aussi ses statistiques.
 - F1.3 Un invité s'ajoute pendant la préparation d'une partie. Rien n'est conservé pour lui après la partie, ni prénom ni fléchettes.
-- F1.4 Une partie réunit 1 à 4 joueurs, dans un ordre modifiable. Les joueurs enregistrés de la dernière partie sont préremplis.
+- F1.4 Une partie réunit 1 à 4 joueurs, dans un ordre modifiable. La préparation commence toujours vide ; seule la revanche reprend les mêmes joueurs.
 
 ### E2. Préparer une partie
 
@@ -51,7 +51,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
 - F4.8 L'écran reste allumé pendant la partie.
 - F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes, dans les cases libres de la volée.
-- F4.10 « Quitter » propose de mettre en pause, d'abandonner ou de continuer. Une partie abandonnée est effacée et ne compte pas.
+- F4.10 « Quitter » propose, dans cet ordre, de continuer (vert), d'abandonner (rouge) ou de mettre en pause (bleu). Une partie abandonnée est effacée et ne compte pas.
 
 ### E5. Fin de partie
 
@@ -100,7 +100,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 | `players` | `id`, `name`, `createdAt` |
 | `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` et point touché, pour le réafficher |
 | `results` | Une ligne par **joueur enregistré** et par partie terminée : `playerId`, date, score de départ, sortie, partie en solo ou non, victoire, sets gagnés, fléchettes de chaque manche |
-| `settings` | Valeurs par défaut, joueurs de la dernière partie, date du dernier export |
+| `settings` | Valeurs par défaut, date du dernier export |
 
 - La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
 - **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les fléchettes des joueurs enregistrés sont gardées manche par manche, et chaque manche se rejoue.
@@ -165,4 +165,5 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Itération 1 (0.1.0) | Livrée et acceptée |
 | Itération 2 (0.2.0) | Livrée et acceptée |
 | Itération 3 (0.3.0) | Livrée et acceptée |
-| Itération 4 (0.4.0) | Livrée avec une passe d'interface, recette sur l'iPad à faire |
+| Itération 4 (0.4.0) | Livrée avec une passe d'interface, déployée |
+| 0.4.1 | Boutons de « Quitter », cadres de la préparation, joueurs de la dernière partie non reproposés, sous-titre de l'accueil |

@@ -24,11 +24,6 @@ describe('SettingsDatastore', () => {
     expect((await reopen()).setsDefaults()).toEqual(config);
   });
 
-  it('setLastPlayers should survive closing the app, in order', async () => {
-    await (await reopen()).setLastPlayers([3, 1]);
-    expect((await reopen()).lastPlayers()).toEqual([3, 1]);
-  });
-
   it('setSetsDefaults when storage fails should keep the choice and report it', async () => {
     const sut = await reopen();
     vi.spyOn(TestBed.inject(SettingsRepository), 'saveSetsDefaults').mockRejectedValue(new Error());

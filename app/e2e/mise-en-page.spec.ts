@@ -7,7 +7,7 @@ const four = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Léo'];
 
 /** Tout nouvel écran s'ajoute ici. */
 const screens: { name: string; prepare: (page: Page) => Promise<void>; shows: string }[] = [
-  { name: 'Accueil', prepare: open(''), shows: 'Fléchettes' },
+  { name: 'Accueil', prepare: open(''), shows: 'Commencer une partie' },
   { name: 'Préparation', prepare: open('partie-rapide/501'), shows: 'Partie rapide 501' },
   { name: 'Partie en sets', prepare: open('partie-en-sets'), shows: 'Partie en sets' },
   { name: 'Championnat', prepare: open('championnat'), shows: 'Championnat du monde' },

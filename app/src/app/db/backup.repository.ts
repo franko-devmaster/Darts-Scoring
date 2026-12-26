@@ -18,7 +18,6 @@ export class BackupRepository {
       results: await results.toArray(),
       settings: {
         setsDefaults: await this.settings.loadSetsDefaults(),
-        lastPlayers: (await this.settings.loadLastPlayers()) ?? [],
       },
     }));
   }
@@ -30,9 +29,8 @@ export class BackupRepository {
       await Promise.all([players.clear(), results.clear(), settings.clear()]);
       await players.bulkAdd(backup.players);
       await results.bulkAdd(backup.results);
-      const { setsDefaults, lastPlayers } = backup.settings;
+      const { setsDefaults } = backup.settings;
       if (setsDefaults) await this.settings.saveSetsDefaults(setsDefaults);
-      await this.settings.saveLastPlayers(lastPlayers);
       await this.settings.saveLastExport(backup.exportedAt);
     });
   }

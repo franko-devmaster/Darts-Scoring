@@ -14,7 +14,8 @@
     </a>
   }
 
-  <nav class="modes" aria-label="Nouvelle partie">
+  <h2 id="commencer">Commencer une partie</h2>
+  <nav class="modes" aria-labelledby="commencer">
     <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/501"
       ><span class="name">501</span>Partie rapide</a
     >

@@ -22,7 +22,7 @@ const backup = (): Backup => ({
       ],
     },
   ],
-  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 }, lastPlayers: [4] },
+  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 } },
 });
 
 describe('parseBackup', () => {
@@ -31,8 +31,13 @@ describe('parseBackup', () => {
   });
 
   it('when the settings were never changed should accept their absence', () => {
-    const file = { ...backup(), settings: { lastPlayers: [] } };
-    expect(parseBackup(JSON.stringify(file))?.settings).toEqual({ lastPlayers: [] });
+    const file = { ...backup(), settings: {} };
+    expect(parseBackup(JSON.stringify(file))?.settings).toEqual({});
+  });
+
+  it('when it comes from 0.4.0, with the last players, should still accept it', () => {
+    const file = { ...backup(), settings: { ...backup().settings, lastPlayers: [4] } };
+    expect(parseBackup(JSON.stringify(file))).toEqual(backup());
   });
 
   it('should drop unknown fields', () => {
@@ -53,7 +58,7 @@ describe('parseBackup', () => {
     ['an impossible zone', leg({ m: 1, v: 23 })],
     ['a triple bull', leg({ m: 3, v: 50 })],
     ['a text instead of a number', leg({ m: '3', v: 20 })],
-    ['impossible defaults', { settings: { setsDefaults: { start: 501 }, lastPlayers: [] } }],
+    ['impossible defaults', { settings: { setsDefaults: { start: 501 } } }],
   ])('when the file has %s should refuse it', (_, change) => {
     expect(parseBackup(JSON.stringify({ ...backup(), ...change }))).toBeNull();
   });
