@@ -1,0 +1,27 @@
+:root {
+  --color-bg: #12382b;
+  --color-deep: #0b261d;
+  --color-line: #3c6354;
+  --color-cream: #f5ecd7;
+  --color-soft: #bcd0c4;
+  --color-ink: #14201b;
+  --color-white: #fff;
+  --color-red: #c5301f;
+  --color-board-green: #1f8a55;
+  --color-board-black: #17191a;
+  --color-board-cream: #efe3c4;
+  --color-board-edge: #0c0e0e;
+  --color-board-wire: #c9ccca;
+
+  --font-title: 'Barlow Condensed', Impact, sans-serif;
+  --font-text: Barlow, system-ui, sans-serif;
+
+  --size-title: clamp(34px, 5vw, 48px);
+  --size-mode: 44px;
+  --size-subtitle: 26px;
+  --size-text: 17px;
+
+  --touch: 48px;
+  --radius: 8px;
+  --gap: 12px;
+}

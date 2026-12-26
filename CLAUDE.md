@@ -1,0 +1,127 @@
+# Fléchettes : instructions du projet
+
+## Vue d'ensemble
+
+PWA de marquage de fléchettes pour un iPad mini 6 partagé par les joueurs, en français. Pas de backend, pas d'intégration de Claude, données dans IndexedDB avec export et import JSON.
+
+Documents de référence :
+
+- `docs/01-description-fonctionnelle.md` : périmètre, règles, modèle de données, itérations
+- `docs/maquette/index.html` : maquette cliquable. Référence pour les écrans et le comportement ; son code n'est pas à recopier tel quel
+- `docs/retour-experience-macave.md` : pièges et parades d'un projet antérieur
+
+## Stack
+
+- Angular 22 zoneless (standalone, signals, OnPush), TypeScript strict, SCSS, `@angular/pwa`
+- CSS maison à partir des tokens, sans Material ni Bootstrap. Polices par `@fontsource`, disponibles hors ligne
+- Dexie 4, base `flechettes`
+- Vitest par `ng test` (jsdom, `fake-indexeddb`) ; Playwright rendu par Chromium
+- angular-eslint, OnPush et `no-explicit-any` en erreur
+- GitHub Actions vers GitHub Pages
+
+## Structure
+
+Cible à terme ; les dossiers se créent quand ils servent.
+
+```
+app/
+  src/app/
+    game/          Moteur pur, sans Angular : replay, checkout, board-geometry, stats
+    pages/         accueil, preparation, jeu, fin, statistiques, reglages
+    components/    board, score-card, visit-bar, choice-group...
+    datastore/     GameDatastore, PlayerDatastore, SettingsDatastore, StatsDatastore
+    db/            schéma Dexie et repositories
+    services/      WakeLockService, BackupService, AppUpdateService...
+  src/styles/      tokens.scss, base.scss
+  e2e/             un fichier par itération, plus mise-en-page.spec.ts
+docs/
+.github/workflows/ci.yml
+```
+
+## Règles propres au jeu
+
+- La liste des fléchettes est la **seule source** d'une partie. Tout le reste vient de `replay()`. Ne jamais stocker ni corriger un score dérivé
+- Annuler retire la dernière fléchette, sans cas particulier
+- `game/` n'importe ni Angular ni Dexie
+- Règle modifiée : le test d'abord, puis § 3 de la description
+- Rien n'est conservé pour un invité : ni prénom ni fléchettes, dans aucune table, après la partie
+- Un joueur enregistré ne se crée que dans Réglages
+- La partie en cours est écrite après chaque fléchette
+- La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touch-action: none` sur la cible
+- Aucun message ni animation ne bloque la saisie
+
+## Conventions Angular
+
+- Signals, `input()`, `output()`, `computed()` ; `@if`, `@for`, `@switch` ; `inject()`
+- Jamais `any` : `unknown` et des type guards
+- Une classe par agrégat dans `datastore/`, persistance par les repositories. Aucun appel Dexie depuis un composant, aucune logique métier dans une page
+- Reactive Forms typés ; contrôles réutilisables en `ControlValueAccessor`
+- `XxxPage`, `XxxComponent`, `XxxDatastore`, `XxxService`, `XxxRepository` ; fichiers en kebab-case
+- Textes français dans les templates, sans `@ngx-translate`. Pluriels par une fonction, jamais « (s) »
+
+## Design system « Pub »
+
+Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/styles/tokens.scss`.
+
+| Token | Valeur | Usage |
+|---|---|---|
+| `--color-bg` | `#12382b` | Fond |
+| `--color-deep` | `#0b261d` | Panneaux, boutons |
+| `--color-line` | `#3c6354` | Bordures |
+| `--color-cream` | `#f5ecd7` | Texte, joueur actif, sélection |
+| `--color-soft` | `#bcd0c4` | Texte secondaire |
+| `--color-ink` | `#14201b` | Texte sur crème |
+| `--color-red` | `#c5301f` | Action principale, volée annulée, cible |
+| `--color-board-green` | `#1f8a55` | Cible |
+| `--color-board-black` | `#17191a` | Cible |
+| `--color-board-cream` | `#efe3c4` | Cible |
+
+- Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
+- Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
+- Rayons de la cible (repère de 700) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 128, triple jusqu'à 180, simple jusqu'à 248, double jusqu'à 300
+- Questions qui interrompent : `<dialog>` modal. Action principale toujours visible
+
+## PWA et iPadOS
+
+- Paysage 1133 x 744 en priorité, portrait utilisable, `viewport-fit=cover` et safe areas
+- Rien ne dépasse la largeur de l'écran : `e2e/mise-en-page.spec.ts` vérifie chaque écran en comparant `window.innerWidth` à la largeur de l'appareil
+- Écran allumé par `navigator.wakeLock` pendant la partie, redemandé au retour au premier plan. Un refus ne bloque pas le jeu
+- `navigator.storage.persist()` au premier lancement
+- `SwUpdate` : ne jamais recharger l'application pendant une partie
+- Export par feuille de partage si `canShare`, sinon téléchargement
+
+## Tests
+
+- Vitest obligatoire sur `game/`, datastores, repositories et services
+- Nommage : `<méthode> when <condition> should <attendu>` ; sujet sous test : `sut`
+- Playwright : un parcours au minimum par itération, contre le build servi sous `/Darts-Scoring/`, traces désactivées
+- Un test de garde est prouvé : il échoue sur le code fautif avant d'être validé
+- Captures de tous les écrans touchés, regardées puis envoyées à l'utilisateur
+
+## Principes et sécurité
+
+- KISS, YAGNI, DRY à la troisième répétition, changements minimaux
+- Pas de `bypassSecurityTrust*`. Jamais de secret ni de sauvegarde personnelle dans le dépôt
+- Migration Dexie seulement si un index change ; format d'export versionné
+
+## Workflow
+
+1. Relire la tranche au § 10 de la description et la maquette
+2. Coder, tests Vitest, parcours Playwright
+3. `npm run lint`, `npm test`, `npm run build:pages`, `npm run e2e` (deux passages)
+4. Commit et push sur une branche `claude/*`, pull request vers `main` avec un scénario de recette
+5. Fusion par l'utilisateur, déploiement, recette sur l'iPad
+
+- Version `0.<itération>.<correctif>` dans `app/package.json`, affichée dans Réglages
+- À chaque PR : § 11 de la description, et ce fichier si une convention change
+- Commits : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore. Scopes : jeu, cible, joueurs, stats, reglages, db, pwa, ci, docs, maquette
+- Pas de force-push sur `main`, pas de `--no-verify`
+- `npm run build:pages` construit sous `/Darts-Scoring/` et copie `index.html` en `404.html` pour les routes profondes. Le commit affiché dans Réglages vient de `BUILD_COMMIT`
+- `npm run icons` régénère icônes et écrans de lancement
+- `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
+- Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`
+- URL : https://franko-devmaster.github.io/Darts-Scoring/ (Pages à activer une fois, source « GitHub Actions »)
+
+## Collaboration
+
+Direct et concis, sans flatterie. Question ouverte : challenger. Consigne claire : exécuter, puis signaler un vrai problème s'il existe. Message dicté brouillé : reformuler en une phrase. Fin de livraison : fait, vérifié et comment, à vérifier sur l'iPad, limites.
