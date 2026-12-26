@@ -30,6 +30,7 @@ describe('BackupDatastore', () => {
   let sut: BackupDatastore;
   let delivered: File | null;
   const outcome = vi.fn();
+  const defaults = { start: 301, out: 'single', legs: 1, sets: 4 } as const;
   const tables = async () => {
     const db = TestBed.inject(FlechettesDb);
     return { players: await db.players.toArray(), results: await db.results.toArray() };
@@ -50,7 +51,7 @@ describe('BackupDatastore', () => {
     sut = TestBed.inject(BackupDatastore);
     await TestBed.inject(PlayerDatastore).add('Anna');
     const [anna] = TestBed.inject(PlayerDatastore).players();
-    await TestBed.inject(SettingsDatastore).setLastPlayers([anna.id]);
+    await TestBed.inject(SettingsDatastore).setSetsDefaults(defaults);
     const game = TestBed.inject(GameDatastore);
     void game.start({ start: 40, out: 'double', legs: 1, sets: 1 }, [anna, { name: 'Invitée' }]);
     void game.throwDart({ m: 2, v: 20 });
@@ -73,6 +74,7 @@ describe('BackupDatastore', () => {
     const players = TestBed.inject(PlayerDatastore);
     await players.remove(players.players()[0].id);
     await players.add('Zoé');
+    await TestBed.inject(SettingsDatastore).setSetsDefaults({ ...defaults, start: 101 });
     if (!backup) throw new Error('Sauvegarde illisible');
     expect(await sut.restore(backup)).toBe('done');
     const after = await tables();
@@ -81,7 +83,7 @@ describe('BackupDatastore', () => {
       before.results.map(({ playerId, legs }) => ({ playerId, legs })),
     );
     expect(players.players().map(({ name }) => name)).toEqual(['Anna']);
-    expect(TestBed.inject(SettingsDatastore).lastPlayers()).toEqual([before.players[0].id]);
+    expect(TestBed.inject(SettingsDatastore).setsDefaults()).toEqual(defaults);
   });
 
   it('export when cancelled should not count as a backup', async () => {

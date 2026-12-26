@@ -26,11 +26,10 @@ test('seuls les joueurs enregistrés ont des statistiques', async ({ page }) => 
   await expect(stat(page, 'Réussite à la finition')).toHaveText(['50,0 %', '-']);
   await expect(stat(page, 'Meilleure finition')).toHaveText(['40 (101 double)', '-']);
 
-  // La préparation suivante reprend les joueurs enregistrés, pas l'invitée.
+  // La préparation suivante repart de zéro.
   await page.goto('partie-rapide/501');
-  await expect(page.getByText('1. Anna')).toBeVisible();
-  await expect(page.getByText('2. Marc')).toBeVisible();
-  await expect(page.getByText('Invitée')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Joueurs de la partie (0/4)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ajouter Anna' })).toBeVisible();
   const stored = await page.evaluate(
     () =>
       new Promise<string>((resolve) => {

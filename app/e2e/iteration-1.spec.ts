@@ -82,6 +82,11 @@ test('la partie se reprend après fermeture, se met en pause et s’abandonne', 
   await expect(activeCard(page)).toContainText('436');
 
   await page.getByRole('button', { name: 'Quitter' }).click();
+  const choices = page.getByRole('dialog').getByRole('button');
+  await expect(choices).toHaveText(['Continuer', 'Abandonner', 'Mettre en pause']);
+  await choices.first().click();
+  await expect(activeCard(page)).toContainText('436');
+  await page.getByRole('button', { name: 'Quitter' }).click();
   await page.getByRole('button', { name: 'Mettre en pause' }).click();
   await page.getByRole('link', { name: 'Reprendre la partie en cours' }).click();
 

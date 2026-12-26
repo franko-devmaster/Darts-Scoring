@@ -5,8 +5,8 @@
   </header>
 
   <div class="players">
-    <section class="block" aria-labelledby="choix">
-      <h2 id="choix">Joueurs</h2>
+    <section class="block zone" aria-labelledby="choix">
+      <h2 id="choix">Liste des joueurs</h2>
       @if (available().length) {
         <div class="available">
           @for (player of available(); track player.id) {
@@ -47,14 +47,16 @@
       <p class="soft">Rien n’est conservé pour un invité.</p>
     </section>
 
-    <section class="block" aria-labelledby="partie">
-      <h2 id="partie">Dans la partie ({{ players().length }}/{{ maxPlayers() }})</h2>
+    <section class="block zone in-game" aria-labelledby="partie">
+      <h2 id="partie">Joueurs de la partie ({{ players().length }}/{{ maxPlayers() }})</h2>
       @for (player of players(); track $index) {
         <div class="player">
-          <span class="name">{{ $index + 1 }}. {{ player.name }}</span>
-          @if (!player.id) {
-            <span class="soft">Invité</span>
-          }
+          <div class="who">
+            <p class="name">{{ $index + 1 }}. {{ player.name }}</p>
+            @if (!player.id) {
+              <p class="guest-tag">Invité</p>
+            }
+          </div>
           @if (!$first) {
             <button
               class="btn btn-icon"

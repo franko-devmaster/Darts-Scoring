@@ -15,16 +15,12 @@ export class SettingsDatastore {
 
   /** Valeurs proposées à chaque nouvelle partie en sets. */
   readonly setsDefaults = this._setsDefaults.asReadonly();
-  private readonly _lastPlayers = signal<number[]>([]);
-  /** Joueurs enregistrés de la dernière partie, dans l'ordre. */
-  readonly lastPlayers = this._lastPlayers.asReadonly();
   readonly saveFailed = this._saveFailed.asReadonly();
 
   async load(): Promise<void> {
     try {
       const stored = await this.repository.loadSetsDefaults();
       if (stored) this._setsDefaults.set(stored);
-      this._lastPlayers.set((await this.repository.loadLastPlayers()) ?? []);
     } catch {
       this._saveFailed.set(true);
     }
@@ -33,11 +29,6 @@ export class SettingsDatastore {
   async setSetsDefaults(config: GameConfig): Promise<void> {
     this._setsDefaults.set(config);
     await this.write(this.repository.saveSetsDefaults(config));
-  }
-
-  async setLastPlayers(ids: number[]): Promise<void> {
-    this._lastPlayers.set(ids);
-    await this.write(this.repository.saveLastPlayers(ids));
   }
 
   private async write(saving: Promise<void>): Promise<void> {

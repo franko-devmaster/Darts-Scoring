@@ -74,7 +74,9 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
 | `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
-| `--color-red` | `#c5301f` | Action principale, volée annulée, cible |
+| `--color-red` | `#c5301f` | Action principale, abandon, volée annulée, cible |
+| `--color-go` | `#8fd6a4` | « Continuer » |
+| `--color-pause` | `#a9d3ee` | « Mettre en pause » |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
 | `--color-board-cream` | `#efe3c4` | Cible |

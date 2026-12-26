@@ -10,7 +10,7 @@ export interface Backup {
   exportedAt: string;
   players: Player[];
   results: Result[];
-  settings: { setsDefaults?: GameConfig; lastPlayers: number[] };
+  settings: { setsDefaults?: GameConfig };
 }
 
 type Row = Record<string, unknown>;
@@ -103,7 +103,6 @@ export function parseBackup(text: string): Backup | null {
         ...(settings['setsDefaults'] !== undefined && {
           setsDefaults: config(settings['setsDefaults']),
         }),
-        lastPlayers: list(settings['lastPlayers'], (id) => int(id, 1)),
       },
     };
   } catch {
