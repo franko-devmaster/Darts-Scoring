@@ -1,32 +1,48 @@
-<main>
-  <div class="menu">
-    <h1>Fléchettes</h1>
-    @if (store.game()) {
-      <a class="btn btn-main resume" routerLink="/jeu">Reprendre la partie en cours</a>
+<main class="page">
+  <h1>Fléchettes</h1>
+
+  @if (store.game(); as game) {
+    <a class="btn btn-main resume" routerLink="/jeu">
+      <span class="name">{{
+        finished() ? 'Voir la fin de la partie' : 'Reprendre la partie en cours'
+      }}</span>
+      <span>
+        @for (player of game.players; track $index) {
+          {{ player.name }} {{ store.state()?.remaining?.[$index] }}{{ $last ? '' : ', ' }}
+        }
+      </span>
+    </a>
+  }
+
+  <nav class="modes" aria-label="Nouvelle partie">
+    <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/501"
+      ><span class="name">501</span>Partie rapide</a
+    >
+    <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/301"
+      ><span class="name">301</span>Partie rapide</a
+    >
+    <a class="btn mode" routerLink="/partie-en-sets"
+      ><span class="name">Partie en sets</span
+      ><span class="soft">Nombre de sets et de manches au choix</span></a
+    >
+    <a class="btn mode" routerLink="/championnat"
+      ><span class="name">Championnat du monde</span
+      ><span class="soft">501, sortie double, à deux joueurs</span></a
+    >
+  </nav>
+
+  <div class="row">
+    <a class="btn" routerLink="/statistiques">Statistiques</a>
+    <a class="btn" routerLink="/reglages">Réglages</a>
+    @if (update.ready()) {
+      <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
     }
-    <div class="modes">
-      <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/501"
-        ><span class="name">501</span>Partie rapide</a
-      >
-      <a class="btn mode" [class.btn-main]="!store.game()" routerLink="/partie-rapide/301"
-        ><span class="name">301</span>Partie rapide</a
-      >
-      <a class="btn mode wide" routerLink="/partie-en-sets"
-        ><span class="name">Partie en sets</span
-        ><span class="soft">Nombre de sets et de manches au choix</span></a
-      >
-      <a class="btn mode wide" routerLink="/championnat"
-        ><span class="name">Championnat du monde</span
-        ><span class="soft">501, sortie double, à deux joueurs</span></a
-      >
-    </div>
-    <div class="row">
-      <a class="btn" routerLink="/statistiques">Statistiques</a>
-      <a class="btn" routerLink="/reglages">Réglages</a>
-      @if (update.ready()) {
-        <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
-      }
-    </div>
   </div>
-  <app-board />
+
+  @if (backup.due()) {
+    <p class="row reminder">
+      Des parties jouées depuis plus de 30 jours ne sont pas sauvegardées.
+      <a class="btn" routerLink="/reglages">Sauvegarder</a>
+    </p>
+  }
 </main>

@@ -9,8 +9,8 @@ export interface GameOptions {
 
 export async function addGuests(page: Page, players: string[]): Promise<void> {
   for (const player of players) {
-    await page.getByLabel('Prénom de l’invité').fill(player);
-    await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+    await page.getByLabel('Prénom d’un invité').fill(player);
+    await page.getByRole('button', { name: 'Ajouter l’invité' }).click();
   }
 }
 

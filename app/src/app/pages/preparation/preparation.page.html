@@ -4,56 +4,79 @@
     <a class="btn" routerLink="/">Retour</a>
   </header>
 
-  <section class="block">
-    <h2>Joueurs, dans l’ordre de jeu</h2>
-    @for (player of players(); track $index) {
-      <div class="player">
-        <span class="name">{{ $index + 1 }}. {{ player.name }}</span>
-        @if (!player.id) {
-          <span class="soft">Invité</span>
-        }
-        <button
-          class="btn"
-          [disabled]="$first"
-          [attr.aria-label]="'Monter ' + player.name"
-          (click)="moveUp($index)"
-        >
-          Monter
-        </button>
-        <button class="btn" [attr.aria-label]="'Retirer ' + player.name" (click)="remove($index)">
-          Retirer
-        </button>
-      </div>
-    }
-    @if (!full()) {
+  <div class="players">
+    <section class="block" aria-labelledby="choix">
+      <h2 id="choix">Joueurs</h2>
       @if (available().length) {
-        <div class="row">
+        <div class="available">
           @for (player of available(); track player.id) {
-            <button class="btn" (click)="add(player)">Ajouter {{ player.name }}</button>
+            <button
+              class="btn pick"
+              [disabled]="full()"
+              [attr.aria-label]="'Ajouter ' + player.name"
+              (click)="add(player)"
+            >
+              <span class="name">{{ player.name }}</span>
+              <app-icon name="add" />
+            </button>
           }
         </div>
+      } @else {
+        <p class="soft">
+          {{
+            registered.players().length
+              ? 'Tous les joueurs enregistrés sont dans la partie.'
+              : 'Aucun joueur enregistré. Ils se créent dans les réglages.'
+          }}
+        </p>
       }
-      <form class="row" (submit)="$event.preventDefault(); addGuest()">
+      <form class="guest" (submit)="$event.preventDefault(); addGuest()">
         <input
           class="field"
           [formControl]="guestName"
           maxlength="16"
-          placeholder="Prénom de l’invité"
-          aria-label="Prénom de l’invité"
+          placeholder="Prénom d’un invité"
+          aria-label="Prénom d’un invité"
           autocomplete="off"
           enterkeyhint="done"
         />
-        <button class="btn">Ajouter un invité</button>
+        <button class="btn btn-icon" [disabled]="full()" aria-label="Ajouter l’invité">
+          <app-icon name="add" />
+        </button>
       </form>
-    }
-    <p class="soft">
-      {{ maxPlayers() === 2 ? 'Deux joueurs.' : '1 à 4 joueurs.' }} Rien n’est conservé pour un
-      invité.
-      @if (!registered.players().length) {
-        Les joueurs s’enregistrent dans les réglages.
+      <p class="soft">Rien n’est conservé pour un invité.</p>
+    </section>
+
+    <section class="block" aria-labelledby="partie">
+      <h2 id="partie">Dans la partie ({{ players().length }}/{{ maxPlayers() }})</h2>
+      @for (player of players(); track $index) {
+        <div class="player">
+          <span class="name">{{ $index + 1 }}. {{ player.name }}</span>
+          @if (!player.id) {
+            <span class="soft">Invité</span>
+          }
+          @if (!$first) {
+            <button
+              class="btn btn-icon"
+              [attr.aria-label]="'Monter ' + player.name"
+              (click)="moveUp($index)"
+            >
+              <app-icon name="up" />
+            </button>
+          }
+          <button
+            class="btn btn-icon"
+            [attr.aria-label]="'Retirer ' + player.name"
+            (click)="remove($index)"
+          >
+            <app-icon name="remove" />
+          </button>
+        </div>
+      } @empty {
+        <p class="empty soft">Touchez un joueur pour l’ajouter. Le premier commence.</p>
       }
-    </p>
-  </section>
+    </section>
+  </div>
 
   @switch (mode()) {
     @case ('rapide') {

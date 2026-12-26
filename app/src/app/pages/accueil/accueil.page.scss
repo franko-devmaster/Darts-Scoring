@@ -1,18 +1,11 @@
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+.page {
+  align-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow: hidden;
 }
 
-.menu {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 20px;
-  padding: calc(24px + env(safe-area-inset-top)) 32px calc(24px + env(safe-area-inset-bottom))
-    calc(32px + env(safe-area-inset-left));
+h1 {
+  font-size: 64px;
 }
 
 .modes {
@@ -21,53 +14,29 @@ main {
   gap: var(--gap);
 }
 
-.mode {
+.mode,
+.resume {
   flex-direction: column;
   align-items: flex-start;
-  min-height: 112px;
-  padding: 16px 18px;
+  padding: 16px 22px;
   font-weight: 500;
 }
 
-.resume {
-  min-height: 64px;
-  font-size: 20px;
+.mode {
+  min-height: 148px;
 }
 
 .name {
   font: 700 var(--size-mode) / 1.05 var(--font-title);
 }
 
-.wide {
-  grid-column: 1 / -1;
-  min-height: 84px;
-
-  .name {
-    font-size: 32px;
-  }
+.resume .name {
+  font-size: 32px;
 }
 
-app-board {
-  align-self: center;
-  width: 135%;
-  margin-left: 4%;
-  pointer-events: none;
-}
-
-@media (orientation: portrait) {
-  main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-
-  .menu {
-    justify-content: flex-start;
-  }
-
-  app-board {
-    order: -1;
-    justify-self: center;
-    width: min(100%, 44vh);
-    margin: calc(16px + env(safe-area-inset-top)) 0 0;
-  }
+.reminder {
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
 }

@@ -25,7 +25,7 @@ test('un 301 se joue de bout en bout, puis se rejoue', async ({ page }) => {
 
 test('la sortie est demandée à chaque partie', async ({ page }) => {
   await page.goto('partie-rapide/501');
-  await page.getByLabel('Prénom de l’invité').fill('Anna');
+  await page.getByLabel('Prénom d’un invité').fill('Anna');
   await page.keyboard.press('Enter');
   const start = page.getByRole('button', { name: 'Commencer la partie' });
   await expect(page.getByText('Choisissez la sortie.')).toBeVisible();
@@ -95,8 +95,8 @@ test('commencer une partie en remplace une autre après confirmation', async ({ 
   await startGame(page);
   await throwDarts(page, 'T20');
   await page.goto('partie-rapide/301');
-  await page.getByLabel('Prénom de l’invité').fill('Léo');
-  await page.getByRole('button', { name: 'Ajouter un invité' }).click();
+  await page.getByLabel('Prénom d’un invité').fill('Léo');
+  await page.getByRole('button', { name: 'Ajouter l’invité' }).click();
   await page.getByRole('button', { name: 'Double', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer la partie' }).click();
   await page.getByRole('button', { name: 'Remplacer' }).click();

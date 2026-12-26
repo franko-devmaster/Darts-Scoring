@@ -15,7 +15,7 @@
     </thead>
     <tbody>
       @for (row of rows(); track $index) {
-        <tr>
+        <tr [class.winner]="$index === store.state()?.winner">
           <th scope="row">{{ row.name }}</th>
           @if (store.multi()) {
             <td>{{ row.sets }}</td>
@@ -30,7 +30,7 @@
   </table>
   <div class="row">
     <button class="btn btn-main" (click)="rematch()">Revanche</button>
-    <button class="btn" (click)="leave()">Nouvelle partie</button>
+    <button class="btn" (click)="leave()">Retour à l’accueil</button>
     <button class="btn" (click)="correct()">Corriger la dernière fléchette</button>
   </div>
 </main>

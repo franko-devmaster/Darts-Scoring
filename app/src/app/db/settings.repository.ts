@@ -4,6 +4,7 @@ import { FlechettesDb } from './flechettes-db';
 
 const SETS_DEFAULTS = 'setsDefaults';
 const LAST_PLAYERS = 'lastPlayers';
+const LAST_EXPORT = 'lastExport';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsRepository {
@@ -23,5 +24,13 @@ export class SettingsRepository {
 
   async saveLastPlayers(ids: number[]): Promise<void> {
     await this.db.settings.put(ids, LAST_PLAYERS);
+  }
+
+  async loadLastExport(): Promise<string | undefined> {
+    return (await this.db.settings.get(LAST_EXPORT)) as string | undefined;
+  }
+
+  async saveLastExport(date: string): Promise<void> {
+    await this.db.settings.put(date, LAST_EXPORT);
   }
 }

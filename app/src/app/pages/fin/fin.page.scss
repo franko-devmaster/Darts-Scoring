@@ -14,3 +14,9 @@ td {
 th:first-child {
   text-align: left;
 }
+
+.winner {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-weight: 600;
+}

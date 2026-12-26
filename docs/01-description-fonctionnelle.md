@@ -45,7 +45,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 - F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
 - F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
 - F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
-- F4.4 Affichage : joueur actif en très grand, reste de chaque joueur, sets et manches, fléchettes et total de la volée, dernière volée.
+- F4.4 Affichage : cartes de même taille pour tous ; le joueur actif se distingue par la couleur et le libellé « Joueur actif ». Reste, sets et manches en grand, fléchettes et total de la volée, dernière volée.
 - F4.5 Passage automatique au joueur suivant, avec un résumé de la volée affiché jusqu'à la fléchette suivante, sans bloquer la saisie.
 - F4.6 « Annuler » retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
@@ -56,7 +56,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 ### E5. Fin de partie
 
 - F5.1 Vainqueur et résumé par joueur : sets, manches, moyenne, meilleure volée, meilleure finition.
-- F5.2 « Revanche » (mêmes joueurs, même format), « Nouvelle partie », « Corriger la dernière fléchette ».
+- F5.2 « Revanche » (mêmes joueurs, même format), « Retour à l'accueil », « Corriger la dernière fléchette ».
 - F5.3 La partie est archivée quand on quitte cet écran, pour que la correction reste possible. Une partie finie puis remplacée par une nouvelle est archivée aussi.
 
 ### E6. Statistiques par joueur enregistré
@@ -75,9 +75,9 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 ### E7. Données
 
-- F7.1 Export d'une sauvegarde JSON complète, avec numéro de version du format.
-- F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien.
-- F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis.
+- F7.1 Export d'une sauvegarde JSON complète, avec numéro de version du format. La partie en cours n'en fait pas partie.
+- F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien. Refusé pendant une partie.
+- F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis. Sans aucun export, le délai part de la première partie. Le rappel s'affiche sur l'accueil.
 
 ### E8. Mise à jour de l'application
 
@@ -164,5 +164,5 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 0.0.2 | Recherche et installation d'une mise à jour depuis Réglages |
 | Itération 1 (0.1.0) | Livrée et acceptée |
 | Itération 2 (0.2.0) | Livrée et acceptée |
-| Itération 3 (0.3.0) | Livrée, recette sur l'iPad à faire |
-| Itération 4 | À faire |
+| Itération 3 (0.3.0) | Livrée et acceptée |
+| Itération 4 (0.4.0) | Livrée avec une passe d'interface, recette sur l'iPad à faire |

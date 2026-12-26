@@ -22,14 +22,14 @@ test('une partie en sets change de premier joueur et se gagne en deux sets', asy
   await expect(recap(page)).toHaveText('Anna gagne la manche avec 101');
   await expect(page.getByText('Set 1, manche 2')).toBeVisible();
   await expect(activeCard(page)).toContainText('Marc');
-  await expect(card(page, 'Anna')).toContainText('Sets 0, manches 1');
+  await expect(card(page, 'Anna')).toContainText(/0 set\s*1 manche/);
 
   // Anna gagne le set ; Marc commence le 2e, car le premier joueur change à chaque set.
   await throwDarts(page, '0 0 0 T17 50');
   await expect(recap(page)).toHaveText('Anna gagne le set avec 101');
   await expect(page.getByText('Set 2, manche 1')).toBeVisible();
   await expect(activeCard(page)).toContainText('Marc');
-  await expect(card(page, 'Anna')).toContainText('Sets 1, manches 0');
+  await expect(card(page, 'Anna')).toContainText(/1 set\s*0 manche/);
 
   // Annuler traverse le changement de set.
   await page.getByRole('button', { name: 'Annuler', exact: true }).click();
@@ -71,7 +71,7 @@ test('le championnat du monde demande deux joueurs et adapte le format au tour',
   await expect(page.getByRole('button', { name: 'Commencer la partie' })).toBeDisabled();
   await expect(page.getByText('3 sets à gagner')).toContainText('Pas de règle');
   await addGuests(page, ['Marc']);
-  await expect(page.getByLabel('Prénom de l’invité')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Ajouter l’invité' })).toBeDisabled();
 
   await option(page, 'Tour', 'Finale').click();
   await expect(page.getByText('7 sets à gagner')).toContainText('deux manches d’écart');

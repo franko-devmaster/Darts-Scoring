@@ -9,7 +9,7 @@ export interface ChoiceOption<T> {
 @Component({
   selector: 'app-choice',
   template: `
-    <h2>{{ label() }}</h2>
+    <h3>{{ label() }}</h3>
     <div class="row" role="group" [attr.aria-label]="label()">
       @for (option of options(); track option.value) {
         <button
