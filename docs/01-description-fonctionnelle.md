@@ -167,3 +167,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Itération 3 (0.3.0) | Livrée et acceptée |
 | Itération 4 (0.4.0) | Livrée avec une passe d'interface, déployée |
 | 0.4.1 | Boutons de « Quitter », cadres de la préparation, joueurs de la dernière partie non reproposés, sous-titre de l'accueil |
+| 0.4.2 | Parties rapides sans rouge sur l'accueil, listes de joueurs sur une colonne |

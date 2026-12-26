@@ -82,6 +82,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-board-cream` | `#efe3c4` | Cible |
 
 - Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
+- Les listes de joueurs restent sur une seule colonne, aussi en paysage. Les modes de l'accueil ne sont pas en rouge
 - Cartes des joueurs de même taille ; l'actif se distingue par la couleur et un libellé
 - Actions répétées dans une liste : bouton icône (`app-icon`, `.btn-icon`) avec `aria-label`
 - Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
