@@ -48,7 +48,7 @@ const MESSAGES: Record<PlayerError, string> = {
         autocomplete="off"
         enterkeyhint="done"
       />
-      <button class="btn">Ajouter un joueur</button>
+      <button class="btn btn-main">Ajouter un joueur</button>
     </form>
     @if (message()) {
       <p role="alert">{{ message() }}</p>

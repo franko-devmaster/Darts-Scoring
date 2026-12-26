@@ -33,7 +33,7 @@ const count = (value: number, one: string, many: string) => `${value} ${value > 
       }
     </p>
     <div class="row">
-      <button class="btn" (click)="save()">Sauvegarder</button>
+      <button class="btn btn-main" (click)="save()">Sauvegarder</button>
       <button class="btn" (click)="pick(file)">Restaurer une sauvegarde</button>
       <input
         #file

@@ -168,4 +168,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Itération 4 (0.4.0) | Livrée avec une passe d'interface, déployée |
 | 0.4.1 | Boutons de « Quitter », cadres de la préparation, joueurs de la dernière partie non reproposés, sous-titre de l'accueil |
 | 0.4.2 | Parties rapides sans rouge sur l'accueil, listes de joueurs sur une colonne |
-| 0.4.3 | Actions principales en vert clair, rouge réservé à ce qui efface ou annule |
+| 0.4.3 | Boutons principaux et secondaires distincts des champs de saisie, rouge réservé à ce qui efface ou annule |
