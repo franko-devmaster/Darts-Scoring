@@ -194,7 +194,7 @@ home:()=>`<div class="home"><div><h1>Fléchettes</h1>
   ${btn('mode','<span class="big">301</span>Partie rapide','data-m="q" data-v="301"',S.cur?'':'go')}
   ${btn('mode','<span class="big">Partie en sets</span><span class="soft">Nombre de sets et de manches au choix</span>','data-m="s"','wide')}
   ${btn('mode','<span class="big">Championnat du monde</span><span class="soft">501, sortie double, deux manches d’écart au set décisif</span>','data-m="w"','wide')}
-  </div><div class="row">${btn('view','Joueurs et statistiques','data-v="stats"')}${btn('view','Réglages','data-v="settings"')}${btn('full','Plein écran')}</div></div>${boardSvg('deco')}</div>`,
+  </div><div class="row">${btn('view','Statistiques','data-v="stats"')}${btn('view','Réglages','data-v="settings"')}${btn('full','Plein écran')}</div></div>${boardSvg('deco')}</div>`,
 setup(){
   const s=S.setup,c=s.cfg,wc=s.mode==='w',max=wc?2:4,full=s.players.length>=max;
   const free=S.players.filter(p=>!s.players.some(q=>q.id===p.id));
@@ -203,8 +203,8 @@ setup(){
   <section><h2>${wc?'Les deux joueurs':'Joueurs, dans l’ordre de jeu'}</h2>
   ${s.players.map((p,i)=>`<div class="pl"><b>${i+1}. ${esc(p.name)}</b>${p.id?'':'<span class="soft">Invité</span>'}${btn('up','Monter',`data-i="${i}" ${i?'':'disabled'}`)}${btn('drop','Retirer',`data-i="${i}"`)}</div>`).join('')}
   ${full?'':`${free.length?`<div class="row">${free.map(p=>btn('pick','Ajouter '+esc(p.name),`data-id="${p.id}"`)).join('')}</div>`:''}
-  <div class="row"><input id="name" maxlength="16" placeholder="Nouveau prénom" aria-label="Nouveau prénom" autocomplete="off">${btn('add','Enregistrer','data-save="1"')}${btn('add','Invité')}</div>
-  <p class="soft">Rien n’est conservé pour un invité.</p>`}</section>
+  <div class="row"><input id="name" maxlength="16" placeholder="Prénom de l’invité" aria-label="Prénom de l’invité" autocomplete="off">${btn('add','Ajouter un invité')}</div>
+  <p class="soft">Rien n’est conservé pour un invité. Les joueurs enregistrés s’ajoutent dans les réglages.</p>`}</section>
   ${s.mode==='q'?`<section><h2>Sortie</h2>${pick('out',[['single','Simple'],['double','Double']],c.out)}</section>`:
   wc?`<section><h2>Tour</h2>${pick('round',ROUNDS.map((r,i)=>[i,r[0]]),s.round)}<p>${c.sets} sets à gagner, 3 manches par set. ${c.tie?'Au set décisif, deux manches d’écart ; à 5-5, la 11e manche départage.':'Au 1er tour, pas de règle des deux manches d’écart.'}</p></section>`:setsForm(c)}
   <div class="row">${btn('start','Commencer la partie',why?'disabled':'','go')}<span class="soft">${why}</span></div></div>`},
@@ -231,11 +231,13 @@ stats(){
   const rows=[['Parties jouées',s=>s.games],['Parties gagnées',s=>s.won],['Sets gagnés',s=>s.sets],['Manches gagnées',s=>s.legs],['Moyenne par volée',s=>avg(s.pts,s.used)],['Moyenne, 9 premières fléchettes',s=>avg(s.p9,s.u9)],
   ['Triple 20',s=>pct(s.t20,s.thrown)],['Double 20',s=>pct(s.d20,s.thrown)],['Doubles',s=>pct(s.dbl,s.thrown)],['Triples',s=>pct(s.tri,s.thrown)],['Loupées',s=>pct(s.miss,s.thrown)],
   ['Volées de 100 et plus',s=>s.h100],['Volées de 140 et plus',s=>s.h140],['Volées à 180',s=>s.h180],['Réussite à la finition, sortie double',s=>pct(s.hit,s.att)],['Meilleure finition',s=>best(s.fin)],['Manche la plus courte, en fléchettes',s=>best(s.short)]];
-  return`<div class="page"><div class="head"><h1>Joueurs et statistiques</h1>${btn('view','Retour','data-v="home"')}</div>
+  return`<div class="page"><div class="head"><h1>Statistiques</h1>${btn('view','Retour','data-v="home"')}</div>
   ${S.players.length?`<p class="soft">${S.rec.length?'Calculées sur les parties terminées dans cette maquette.':'Terminez une partie pour remplir ce tableau.'}</p>
-  <div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(([t,f])=>`<tr><td>${t}</td>${all.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <section><h2>Joueurs enregistrés</h2>${S.players.map(p=>`<div class="row"><input id="ren${p.id}" data-ren="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Prénom">${btn('del','Supprimer',`data-id="${p.id}"`)}</div>`).join('')}</section>`:'<p>Aucun joueur enregistré. Ajoutez-en un en préparant une partie.</p>'}</div>`},
-settings:()=>`<div class="page"><div class="head"><h1>Réglages</h1>${btn('view','Retour','data-v="home"')}</div><p>Valeurs proposées à chaque nouvelle partie en sets.</p>${setsForm(S.def)}
+  <div class="scroll"><table><thead><tr><th></th>${S.players.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(([t,f])=>`<tr><td>${t}</td>${all.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>Aucun joueur enregistré. Ajoutez-en un dans les réglages.</p>'}</div>`},
+settings:()=>`<div class="page"><div class="head"><h1>Réglages</h1>${btn('view','Retour','data-v="home"')}</div>
+  <section><h2>Joueurs</h2>${S.players.map(p=>`<div class="row"><input id="ren${p.id}" data-ren="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Prénom">${btn('del','Supprimer',`data-id="${p.id}"`)}</div>`).join('')}
+  <div class="row"><input id="newname" maxlength="16" placeholder="Nouveau prénom" aria-label="Nouveau prénom" autocomplete="off">${btn('create','Ajouter un joueur')}</div></section>
+  <p class="soft">Ci-dessous, les valeurs proposées à chaque nouvelle partie en sets.</p>${setsForm(S.def)}
   <section><h2>Données</h2><p>L’export et l’import d’une sauvegarde se trouveront ici. Ils ne fonctionnent pas dans la maquette.</p><div class="row">${btn('reset','Effacer les données de la maquette')}</div></section></div>`
 };
 function statsFor(id){
@@ -277,16 +279,18 @@ function throwDart(d){
   render();
   if(S.view==='end')$('#toast').hidden=true;
 }
+const typed=q=>{const e=$(q),v=e.value.trim();e.value='';if(!v)toast('Saisissez un prénom');return v};
 const A={
   view:d=>S.view=d.v,
-  full(){const f=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();if(f)f.catch(()=>toast('Plein écran indisponible ici'));else toast('Plein écran indisponible ici')},
+  full(){const e=document.documentElement,no=()=>toast('Plein écran indisponible ici');if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return no();f.call(e)?.catch?.(no)},
   mode(d){const m=d.m,players=S.last.map(p=>({...p})).slice(0,m==='w'?2:4);
     S.setup={mode:m,round:0,players,cfg:m==='q'?{start:+d.v,out:null,sets:1,legs:1}:m==='s'?{...S.def}:{start:501,out:'double',sets:3,legs:3,tie:false}};S.view='setup'},
   set(d){const c=S.view==='settings'?S.def:S.setup.cfg;
     if(d.k==='round'){S.setup.round=+d.v;c.sets=ROUNDS[d.v][1];c.tie=+d.v>0}else c[d.k]=d.k==='out'?d.v:+d.v},
   pick:d=>S.setup.players.push({...S.players.find(p=>p.id===+d.id)}),
-  add(d){const name=$('#name').value.trim();if(!name){$('#name').focus();toast('Saisissez un prénom');return}
-    const p={id:null,name};if(d.save){p.id=S.nextId++;S.players.push({...p})}S.setup.players.push(p);$('#name').value=''},
+  add(){const name=typed('#name');if(name)S.setup.players.push({id:null,name})},
+  create(){const name=typed('#newname');if(name)S.players.push({id:S.nextId++,name})},
   up(d){const l=S.setup.players,i=+d.i;[l[i-1],l[i]]=[l[i],l[i-1]]},
   drop:d=>S.setup.players.splice(+d.i,1),
   start(){const go=()=>{const s=S.setup;S.last=s.players.filter(p=>p.id);S.cur={cfg:{...s.cfg},players:s.players.map(p=>({...p})),darts:[]};S.setup=null;S.view='game'};
