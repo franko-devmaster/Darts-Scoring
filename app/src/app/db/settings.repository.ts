@@ -3,6 +3,7 @@ import { GameConfig } from '../game/replay';
 import { FlechettesDb } from './flechettes-db';
 
 const SETS_DEFAULTS = 'setsDefaults';
+const LAST_PLAYERS = 'lastPlayers';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsRepository {
@@ -14,5 +15,13 @@ export class SettingsRepository {
 
   async saveSetsDefaults(config: GameConfig): Promise<void> {
     await this.db.settings.put(config, SETS_DEFAULTS);
+  }
+
+  async loadLastPlayers(): Promise<number[] | undefined> {
+    return (await this.db.settings.get(LAST_PLAYERS)) as number[] | undefined;
+  }
+
+  async saveLastPlayers(ids: number[]): Promise<void> {
+    await this.db.settings.put(ids, LAST_PLAYERS);
   }
 }

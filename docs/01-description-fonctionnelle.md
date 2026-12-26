@@ -57,7 +57,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 
 - F5.1 Vainqueur et résumé par joueur : sets, manches, moyenne, meilleure volée, meilleure finition.
 - F5.2 « Revanche » (mêmes joueurs, même format), « Nouvelle partie », « Corriger la dernière fléchette ».
-- F5.3 La partie est archivée quand on quitte cet écran, pour que la correction reste possible.
+- F5.3 La partie est archivée quand on quitte cet écran, pour que la correction reste possible. Une partie finie puis remplacée par une nouvelle est archivée aussi.
 
 ### E6. Statistiques par joueur enregistré
 
@@ -99,11 +99,11 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 |---|---|
 | `players` | `id`, `name`, `createdAt` |
 | `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` et point touché, pour le réafficher |
-| `results` | Une ligne par **joueur enregistré** et par partie terminée : `gameId`, `playerId`, date, configuration, partie en solo ou non, victoire, sets, manches, volées détaillées, manches gagnées |
+| `results` | Une ligne par **joueur enregistré** et par partie terminée : `playerId`, date, score de départ, sortie, partie en solo ou non, victoire, sets gagnés, fléchettes de chaque manche |
 | `settings` | Valeurs par défaut, joueurs de la dernière partie, date du dernier export |
 
 - La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
-- **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les volées des joueurs enregistrés sont gardées.
+- **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les fléchettes des joueurs enregistrés sont gardées manche par manche, et chaque manche se rejoue.
 - Les statistiques ne sont jamais stockées.
 
 ## 6. Intégration de Claude
@@ -163,5 +163,6 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | Itération 0 (0.0.1) | Livrée et déployée. Écran allumé vérifié sur l'iPad ; son bouton de test est retiré à l'itération 1 |
 | 0.0.2 | Recherche et installation d'une mise à jour depuis Réglages |
 | Itération 1 (0.1.0) | Livrée et acceptée |
-| Itération 2 (0.2.0) | Livrée, recette sur l'iPad à faire |
-| Itérations 3 et 4 | À faire |
+| Itération 2 (0.2.0) | Livrée et acceptée |
+| Itération 3 (0.3.0) | Livrée, recette sur l'iPad à faire |
+| Itération 4 | À faire |

@@ -14,6 +14,15 @@ export async function addGuests(page: Page, players: string[]): Promise<void> {
   }
 }
 
+export async function register(page: Page, players: string[]): Promise<void> {
+  await page.goto('reglages');
+  for (const player of players) {
+    await page.getByLabel('Nouveau prénom').fill(player);
+    await page.getByRole('button', { name: 'Ajouter un joueur' }).click();
+    await expect(page.getByLabel(`Prénom de ${player}`)).toBeVisible();
+  }
+}
+
 /** Un bouton d'un groupe de choix, par exemple « Double » dans « Sortie ». */
 export const option = (page: Page, group: string, name: string) =>
   page.getByRole('group', { name: group }).getByRole('button', { name, exact: true });

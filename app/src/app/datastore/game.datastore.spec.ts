@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CurrentGameRepository } from '../db/current-game.repository';
-import { FlechettesDb } from '../db/flechettes-db';
+import { FlechettesDb, Player } from '../db/flechettes-db';
+import { PlayerRepository } from '../db/player.repository';
 import { GameConfig } from '../game/replay';
 import { GameDatastore } from './game.datastore';
 
@@ -72,6 +73,66 @@ describe('GameDatastore', () => {
     await sut.start(config, players);
     await sut.close();
     expect(await TestBed.inject(FlechettesDb).currentGame.count()).toBe(0);
+  });
+
+  describe('with registered players', () => {
+    let anna: Player;
+    const results = () => TestBed.inject(FlechettesDb).results.toArray();
+    const win = () => sut.throwDart({ m: 2, v: 20 });
+
+    beforeEach(async () => {
+      anna = await TestBed.inject(PlayerRepository).add('Anna');
+      await sut.start(config, [anna, { name: 'Marc' }]);
+    });
+
+    it('close when the game is won should archive it once, without any trace of the guest', async () => {
+      await win();
+      expect(await results()).toHaveLength(0);
+      await sut.close();
+      await sut.close();
+      const stored = await results();
+      expect(stored).toHaveLength(1);
+      expect(stored[0]).toMatchObject({ playerId: anna.id, won: true, legs: [[{ m: 2, v: 20 }]] });
+      expect(JSON.stringify(stored)).not.toContain('Marc');
+    });
+
+    it('close when the game is abandoned should archive nothing', async () => {
+      await sut.throwDart({ m: 1, v: 20 });
+      await sut.close();
+      expect(await results()).toHaveLength(0);
+    });
+
+    it('rematch and start should archive the finished game', async () => {
+      await win();
+      await sut.rematch();
+      await win();
+      await sut.start(config, players);
+      expect(await results()).toHaveLength(2);
+    });
+
+    it('undo after the winning dart should leave nothing to archive', async () => {
+      await win();
+      await sut.undo();
+      await sut.close();
+      expect(await results()).toHaveLength(0);
+    });
+
+    it('close when the player was deleted meanwhile should archive nothing', async () => {
+      await win();
+      await TestBed.inject(PlayerRepository).remove(anna.id);
+      await sut.close();
+      expect(await results()).toHaveLength(0);
+    });
+
+    it('rematch when storage fails should archive with the next write', async () => {
+      await win();
+      vi.spyOn(TestBed.inject(CurrentGameRepository), 'save').mockRejectedValueOnce(new Error());
+      await sut.rematch();
+      expect(sut.saveFailed()).toBe(true);
+      await sut.throwDart({ m: 1, v: 1 });
+      expect(sut.saveFailed()).toBe(false);
+      expect(await results()).toHaveLength(1);
+    });
   });
 
   it('throwDart when storage fails should go on and report it', async () => {

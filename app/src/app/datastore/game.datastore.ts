@@ -1,7 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CurrentGameRepository } from '../db/current-game.repository';
-import { CurrentGame, GamePlayer } from '../db/flechettes-db';
+import { CurrentGame, GamePlayer, Result } from '../db/flechettes-db';
 import { Dart, GameConfig, replay } from '../game/replay';
+import { playerResult } from '../game/stats';
 
 @Injectable({ providedIn: 'root' })
 export class GameDatastore {
@@ -9,6 +10,8 @@ export class GameDatastore {
   private readonly _game = signal<CurrentGame | null>(null);
   private readonly _saveFailed = signal(false);
   private saving: Promise<void> = Promise.resolve();
+  /** Résultats dont l'écriture a échoué, repris avec la suivante. */
+  private unsaved: Result[] = [];
 
   readonly game = this._game.asReadonly();
   /** Vrai si la dernière écriture a échoué : la partie continue, mais ne survivrait pas à une fermeture. */
@@ -33,7 +36,11 @@ export class GameDatastore {
   }
 
   start(config: GameConfig, players: GamePlayer[]): Promise<void> {
-    return this.set({ config, players, darts: [] });
+    const archived = this.results();
+    return this.set(
+      { config, players: players.map(({ id, name }) => (id ? { id, name } : { name })), darts: [] },
+      archived,
+    );
   }
 
   throwDart(dart: Dart): Promise<void> {
@@ -53,20 +60,40 @@ export class GameDatastore {
     return game ? this.start(game.config, game.players) : Promise.resolve();
   }
 
-  /** Quitte la partie, terminée ou abandonnée. Rien n'est conservé pour les invités. */
+  /** Quitte la partie : terminée, elle est archivée pour les joueurs enregistrés ; sinon elle est effacée. */
   close(): Promise<void> {
-    return this.set(null);
+    return this.set(null, this.results());
+  }
+
+  /** Attend la fin des écritures demandées jusqu'ici. */
+  saved(): Promise<void> {
+    return this.saving;
+  }
+
+  private results(): Result[] {
+    const game = this._game();
+    const state = this.state();
+    if (!game || !state || state.winner === null) return [];
+    const date = new Date().toISOString();
+    return game.players.flatMap(({ id }, player) =>
+      id ? [{ playerId: id, date, ...playerResult(game.config, state, player) }] : [],
+    );
   }
 
   /** L'écran change tout de suite ; les écritures se suivent dans l'ordre. */
-  private set(game: CurrentGame | null): Promise<void> {
+  private set(game: CurrentGame | null, results: Result[] = []): Promise<void> {
     this._game.set(game);
-    this.saving = this.saving
-      .then(() => this.repository.save(game))
-      .then(
-        () => this._saveFailed.set(false),
-        () => this._saveFailed.set(true),
-      );
+    this.saving = this.saving.then(async () => {
+      const batch = [...this.unsaved, ...results];
+      try {
+        await this.repository.save(game, batch);
+        this.unsaved = [];
+        this._saveFailed.set(false);
+      } catch {
+        this.unsaved = batch;
+        this._saveFailed.set(true);
+      }
+    });
     return this.saving;
   }
 }

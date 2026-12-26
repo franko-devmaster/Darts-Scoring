@@ -7,6 +7,7 @@
   (pointermove)="move($event)"
   (pointerup)="up($event)"
   (pointercancel)="cancel($event)"
+  (touchstart)="noClick($event)"
   (contextmenu)="$event.preventDefault()"
 >
   <circle class="edge" [attr.r]="radii.edge" />

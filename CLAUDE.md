@@ -46,8 +46,9 @@ docs/
 - Règle modifiée : le test d'abord, puis § 3 de la description
 - Rien n'est conservé pour un invité : ni prénom ni fléchettes, dans aucune table, après la partie
 - Un joueur enregistré ne se crée que dans Réglages
+- L'archivage et la nouvelle partie en cours s'écrivent dans une seule transaction : une partie n'est ni perdue ni comptée deux fois
 - La partie en cours est écrite après chaque fléchette
-- La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touch-action: none` sur la cible
+- La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touchstart` est annulé : sinon la fléchette gagnante clique sur l'écran de fin. `touch-action: none` sur la cible
 - La cible garde la taille maximale (toute la hauteur en paysage, toute la largeur en portrait) : tout ajout à l'écran de jeu se loge dans la place restante. `e2e/mise-en-page.spec.ts` le vérifie à 1, 2 et 4 joueurs
 - Aucun message ni animation ne bloque la saisie
 
