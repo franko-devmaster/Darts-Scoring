@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUILD_INFO } from '../../../build-info';
+import { BackupFormComponent } from '../../components/backup-form/backup-form.component';
 import { PlayersFormComponent } from '../../components/players-form/players-form.component';
 import { SetsFormComponent } from '../../components/sets-form/sets-form.component';
 import { SettingsDatastore } from '../../datastore/settings.datastore';
@@ -8,8 +9,9 @@ import { AppUpdateService } from '../../services/app-update.service';
 
 @Component({
   selector: 'app-reglages',
-  imports: [PlayersFormComponent, RouterLink, SetsFormComponent],
+  imports: [BackupFormComponent, PlayersFormComponent, RouterLink, SetsFormComponent],
   templateUrl: './reglages.page.html',
+  styleUrl: './reglages.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReglagesPage {

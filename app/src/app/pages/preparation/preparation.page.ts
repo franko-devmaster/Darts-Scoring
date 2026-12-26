@@ -11,6 +11,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChoiceComponent, OUT_OPTIONS } from '../../components/choice/choice.component';
 import { DialogComponent } from '../../components/dialog/dialog.component';
+import { IconComponent } from '../../components/icon/icon.component';
 import { SetsFormComponent } from '../../components/sets-form/sets-form.component';
 import { GameDatastore } from '../../datastore/game.datastore';
 import { PlayerDatastore } from '../../datastore/player.datastore';
@@ -23,7 +24,14 @@ export type GameMode = 'rapide' | 'sets' | 'championnat';
 
 @Component({
   selector: 'app-preparation',
-  imports: [ChoiceComponent, DialogComponent, ReactiveFormsModule, RouterLink, SetsFormComponent],
+  imports: [
+    ChoiceComponent,
+    DialogComponent,
+    IconComponent,
+    ReactiveFormsModule,
+    RouterLink,
+    SetsFormComponent,
+  ],
   templateUrl: './preparation.page.html',
   styleUrl: './preparation.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -80,6 +80,8 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-board-cream` | `#efe3c4` | Cible |
 
 - Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
+- Cartes des joueurs de même taille ; l'actif se distingue par la couleur et un libellé
+- Actions répétées dans une liste : bouton icône (`app-icon`, `.btn-icon`) avec `aria-label`
 - Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
 - Rayons de la cible (`game/board-geometry.ts`, bord à 332) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 128, triple jusqu'à 180, simple jusqu'à 248, double jusqu'à 300
 - Questions qui interrompent : `<dialog>` modal. Action principale toujours visible
@@ -91,7 +93,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - Écran allumé par `navigator.wakeLock` pendant la partie, redemandé au retour au premier plan. Un refus ne bloque pas le jeu
 - `navigator.storage.persist()` au premier lancement
 - `SwUpdate` : ne jamais recharger l'application pendant une partie. Hors ligne, `checkForUpdate()` répond `false` comme si l'application était à jour : ne l'affirmer qu'après `NO_NEW_VERSION_DETECTED`
-- Export par feuille de partage si `canShare`, sinon téléchargement
+- Export par feuille de partage si `canShare`, sinon ou en cas d'échec téléchargement (`FileShareService`). Tout nouveau champ stocké s'ajoute à `db/backup-format.ts`, qui valide l'import champ par champ
 
 ## Tests
 

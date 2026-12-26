@@ -25,7 +25,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-family: var(--font-title);
   font-weight: 700;
@@ -38,6 +39,10 @@ h1 {
 
 h2 {
   font-size: var(--size-subtitle);
+}
+
+h3 {
+  font: 600 18px / 1.3 var(--font-text);
 }
 
 p {
@@ -59,10 +64,21 @@ p {
   text-decoration: none;
   cursor: pointer;
 
+  &:active {
+    border-color: var(--color-cream);
+  }
+
   &:disabled {
     opacity: 0.5;
     cursor: default;
   }
+}
+
+/* Bouton réduit à une icône ; son libellé est dans `aria-label`. */
+.btn-icon {
+  flex: none;
+  width: var(--touch);
+  padding: 0;
 }
 
 .btn-main {
@@ -131,4 +147,9 @@ p {
   font: inherit;
   -webkit-user-select: text;
   user-select: text;
+}
+
+.field::placeholder {
+  color: var(--color-soft);
+  opacity: 1;
 }

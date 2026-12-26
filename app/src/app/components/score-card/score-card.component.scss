@@ -1,18 +1,19 @@
+// La carte est un conteneur : les chiffres grandissent avec la place, donc avec moins de joueurs.
 :host {
+  container-type: size;
   display: grid;
   flex: 1 1 0;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template: 'name info' auto 'tally remaining' minmax(0, 1fr) / minmax(0, 1fr) auto;
   column-gap: 12px;
-  max-height: 130px;
-  min-height: 56px;
-  padding: 4px 14px;
+  max-height: 260px;
+  padding: 6px 14px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--color-deep);
 }
 
 .name {
+  grid-area: name;
   overflow: hidden;
   font-size: 20px;
   font-weight: 600;
@@ -20,62 +21,85 @@
   white-space: nowrap;
 }
 
-.last {
-  min-height: 1.4em;
+.info {
+  grid-area: info;
+  justify-self: end;
   color: var(--color-soft);
   font-size: 15px;
+  line-height: 28px;
+}
+
+.tally {
+  display: flex;
+  grid-area: tally;
+  gap: 16px;
+  align-self: center;
+  color: var(--color-soft);
+  font-size: 15px;
+  line-height: 1.1;
+
+  span {
+    min-width: 46px;
+  }
+
+  b {
+    display: block;
+    color: var(--color-cream);
+    font: 700 clamp(44px, 44cqh, 84px) / 0.95 var(--font-title);
+  }
 }
 
 .remaining {
-  font: 700 56px / 0.95 var(--font-title);
+  grid-area: remaining;
+  align-self: center;
+  font: 700 clamp(64px, 66cqh, 150px) / 0.85 var(--font-title);
 }
 
 :host(.active) {
-  flex-grow: 2.6;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  max-height: 300px;
-  min-height: 190px;
   background: var(--color-cream);
   color: var(--color-ink);
 
-  .last {
+  .info {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .tally {
     color: var(--color-ink-soft);
-  }
 
-  > div {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  .last {
-    flex: none;
-  }
-
-  .remaining {
-    font-size: 190px;
-    line-height: 0.82;
-    text-align: center;
+    b {
+      color: var(--color-ink);
+    }
   }
 }
 
 @media (orientation: portrait) {
   :host {
+    grid-template: 'name' auto 'info' auto 'remaining' minmax(0, 1fr) 'tally' auto / minmax(0, 1fr);
     max-height: none;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding: 6px 12px;
+    padding: 8px 12px;
   }
 
-  :host(.active) {
-    flex-grow: 1.8;
-    min-height: 0;
+  .info {
+    justify-self: start;
+    min-height: 20px;
+    line-height: 20px;
+  }
 
-    .remaining {
-      font-size: 104px;
-      text-align: left;
+  .tally b {
+    display: inline;
+    font-size: 40px;
+  }
+
+  .tally {
+    gap: 8px;
+
+    span {
+      min-width: 0;
     }
+  }
+
+  .remaining {
+    font-size: min(46cqh, 50cqw);
   }
 }

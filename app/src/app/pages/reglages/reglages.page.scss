@@ -1,0 +1,17 @@
+.columns {
+  display: grid;
+  gap: 36px 48px;
+  align-items: start;
+}
+
+.stack {
+  display: grid;
+  gap: 36px;
+  align-content: start;
+}
+
+@media (orientation: landscape) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

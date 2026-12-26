@@ -4,50 +4,53 @@
     <a class="btn" routerLink="/">Retour</a>
   </header>
 
-  <app-players-form />
-
-  <section class="block">
-    <h2>Partie en sets</h2>
-    <p class="soft">Valeurs proposées à chaque nouvelle partie.</p>
-    <app-sets-form
-      [config]="settings.setsDefaults()"
-      (configChange)="settings.setSetsDefaults($event)"
-    />
-    @if (settings.saveFailed()) {
-      <p role="alert">Sauvegarde impossible sur cet appareil.</p>
-    }
-  </section>
-
-  <section class="block">
-    <h2>Application</h2>
-    <p>Version {{ build.version }} ({{ build.commit }})</p>
-    <div class="row">
-      @if (update.ready()) {
-        <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
-      } @else {
-        <button class="btn" [disabled]="update.state() === 'checking'" (click)="update.check()">
-          Rechercher une mise à jour
-        </button>
-      }
-      <span role="status" data-testid="mise-a-jour">
-        @switch (update.state()) {
-          @case ('checking') {
-            Recherche en cours…
+  <div class="columns">
+    <div class="stack">
+      <app-players-form />
+      <app-backup-form />
+      <section class="block">
+        <h2>Application</h2>
+        <p>Version {{ build.version }} ({{ build.commit }})</p>
+        <div class="row">
+          @if (update.ready()) {
+            <button class="btn btn-main" (click)="update.apply()">Installer la mise à jour</button>
+          } @else {
+            <button class="btn" [disabled]="update.state() === 'checking'" (click)="update.check()">
+              Rechercher une mise à jour
+            </button>
           }
-          @case ('current') {
-            L’application est à jour.
-          }
-          @case ('ready') {
-            Une nouvelle version est prête.
-          }
-          @case ('failed') {
-            Recherche impossible. Vérifiez la connexion.
-          }
-          @case ('unavailable') {
-            Non disponible dans ce navigateur.
-          }
-        }
-      </span>
+          <span role="status" data-testid="mise-a-jour">
+            @switch (update.state()) {
+              @case ('checking') {
+                Recherche en cours…
+              }
+              @case ('current') {
+                L’application est à jour.
+              }
+              @case ('ready') {
+                Une nouvelle version est prête.
+              }
+              @case ('failed') {
+                Recherche impossible. Vérifiez la connexion.
+              }
+              @case ('unavailable') {
+                Non disponible dans ce navigateur.
+              }
+            }
+          </span>
+        </div>
+      </section>
     </div>
-  </section>
+    <section class="block">
+      <h2>Partie en sets</h2>
+      <p class="soft">Valeurs proposées à chaque nouvelle partie.</p>
+      <app-sets-form
+        [config]="settings.setsDefaults()"
+        (configChange)="settings.setSetsDefaults($event)"
+      />
+      @if (settings.saveFailed()) {
+        <p role="alert">Sauvegarde impossible sur cet appareil.</p>
+      }
+    </section>
+  </div>
 </main>

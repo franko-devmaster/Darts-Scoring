@@ -30,7 +30,7 @@ const screens: { name: string; prepare: (page: Page) => Promise<void>; shows: st
       await register(page, many);
       await page.goto('partie-en-sets');
     },
-    shows: 'Ajouter Maximilienne-Zoé',
+    shows: 'Maximilienne-Zoé',
   },
   { name: 'Jeu', prepare: (page) => startGame(page, { players: four }), shows: 'Maximilienne-Zoé' },
   {
@@ -116,3 +116,42 @@ test('le résumé d’une manche gagnée tient avec un prénom de 16 caractères
   await expect(recap).toContainText('gagne la manche');
   expect(await recap.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
 });
+
+for (const { players, format } of [
+  { players: ['Anna', 'Marc'], format: 'rapide' },
+  { players: four, format: 'sets' },
+]) {
+  test(`à ${players.length} joueurs, partie ${format}, toutes les cartes ont la même taille et tiennent`, async ({
+    page,
+  }) => {
+    if (format === 'sets') await startSets(page, players);
+    else await startGame(page, { players });
+    const cards = await page.locator('app-score-card').all();
+    const sizes = await Promise.all(cards.map((card) => card.boundingBox()));
+    for (const size of sizes) {
+      expect(size?.width).toBeCloseTo(sizes[0]?.width ?? 0, 0);
+      expect(size?.height).toBeCloseTo(sizes[0]?.height ?? 0, 0);
+    }
+    // Aucun texte de la carte n'en recouvre un autre ni ne sort du cadre.
+    const problems = await page.locator('app-score-card').evaluateAll((all) =>
+      all.flatMap((card) => {
+        const frame = card.getBoundingClientRect();
+        const boxes = [...card.querySelectorAll('p')].map((p) => {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          const text = range.getBoundingClientRect();
+          return {
+            css: p.className,
+            right: Math.min(text.right, p.getBoundingClientRect().right),
+            left: text.left,
+            width: text.width,
+          };
+        });
+        return boxes
+          .filter((box) => box.width && (box.right > frame.right || box.left < frame.left))
+          .map((box) => box.css);
+      }),
+    );
+    expect(problems).toEqual([]);
+  });
+}

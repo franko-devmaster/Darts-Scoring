@@ -37,7 +37,8 @@ const numbers = (values: number[]) => values.map((value) => ({ value, label: Str
   styles: `
     :host {
       display: grid;
-      gap: 26px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+      gap: 24px 48px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

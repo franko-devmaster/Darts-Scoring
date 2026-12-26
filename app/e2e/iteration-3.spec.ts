@@ -16,7 +16,7 @@ test('seuls les joueurs enregistrés ont des statistiques', async ({ page }) => 
   await begin(page);
   await throwDarts(page, 'T20 1 0 20 20 20 T20 0 0 D20');
   await expect(page.getByRole('heading', { name: 'Anna gagne la partie' })).toBeVisible();
-  await page.getByRole('button', { name: 'Nouvelle partie' }).click();
+  await page.getByRole('button', { name: 'Retour à l’accueil' }).click();
 
   await page.getByRole('link', { name: 'Statistiques' }).click();
   await expect(page.getByRole('columnheader')).toHaveText(['Joueur', 'Anna', 'Marc']);
