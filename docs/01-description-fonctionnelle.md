@@ -171,4 +171,5 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 0.4.1 | Boutons de « Quitter », cadres de la préparation, joueurs de la dernière partie non reproposés, sous-titre de l'accueil |
 | 0.4.2 | Parties rapides sans rouge sur l'accueil, listes de joueurs sur une colonne |
 | 0.4.3 | Boutons principaux et secondaires distincts des champs de saisie, rouge réservé à ce qui efface ou annule |
-| 0.5.0 | Cartes des joueurs enrichies, photos, tableau de chiffres, « Annuler » en rouge |
+| 0.5.0 | Cartes des joueurs enrichies, photos, tableau de chiffres, « Annuler » en rouge. Acceptée sur l'iPad |
+| 1.0.0 | Première version stable : contenu de la 0.5.0, sans changement fonctionnel |
