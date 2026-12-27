@@ -38,4 +38,14 @@
     color: var(--color-soft);
     font: 500 16px / 1.2 var(--font-text);
   }
+
+  // 25 et 50 : le nom à droite du chiffre, en grand.
+  &.bull {
+    flex-direction: row;
+    gap: 14px;
+
+    small {
+      font-size: 24px;
+    }
+  }
 }

@@ -207,6 +207,42 @@ test('le tableau de chiffres tient à l’écran sans recouvrir le reste', async
   await expect(page.locator('.slot').first()).toHaveText('T20');
 });
 
+/** Barre d'état et indicateur d'accueil de l'iPad mini, absents de Chromium. */
+async function showSystemBars(page: Page): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 24, bottom: 20 } });
+}
+
+for (const mode of ['Cible', 'Chiffres']) {
+  for (const players of [['Anna', 'Marc'], four]) {
+    test(`avec les barres de l’iPad, ${mode} à ${players.length} joueurs : le haut est dégagé et tout tient`, async ({
+      page,
+    }) => {
+      await showSystemBars(page);
+      await startSets(page, players);
+      await throwDarts(page, 'T20 T20 20 T20 1');
+      await page.getByRole('button', { name: mode }).click();
+      const height = page.viewportSize()?.height ?? 0;
+      const buttons = page.locator('.side button, app-keypad button');
+      await expect(buttons).toHaveCount(mode === 'Cible' ? 5 : 30);
+      for (const button of await buttons.all()) {
+        const box = await button.boundingBox();
+        // iPadOS floute une dizaine de pixels sous la barre d'état.
+        expect(box?.y).toBeGreaterThanOrEqual(24 + 16);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height - 12);
+      }
+      expect(await cardProblems(page)).toEqual([]);
+      const header = await page.locator('header').evaluate((element) => {
+        const [text, modes] = [element.querySelector('p')!, element.querySelector('.modes')!];
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return modes.getBoundingClientRect().left - range.getBoundingClientRect().right;
+      });
+      expect(header).toBeGreaterThanOrEqual(4);
+    });
+  }
+}
+
 test('l’annonce d’une manche gagnée tient avec un prénom de 16 caractères', async ({ page }) => {
   await startSets(page, ['Maximilienne-Zoé', 'Léo']);
   await throwDarts(page, 'T17 50');
