@@ -76,9 +76,10 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
 | `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
-| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, « Annuler » pendant la partie, cible. Jamais une autre action |
+| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, « Loupé », cible. Jamais une autre action |
 | `--color-button` | `#9cc4ac` | Boutons : fond du principal (libellé `--color-deep`), contour et libellé du secondaire |
 | `--color-active` | `#2a6f9e` | Carte du joueur actif, jamais un bouton |
+| `--color-undo` | `#51606b` | « Annuler » pendant la partie |
 | `--color-pause` | `#a9d3ee` | « Mettre en pause » |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
@@ -97,6 +98,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 
 - Paysage 1133 x 744 en priorité, portrait utilisable, `viewport-fit=cover` et safe areas
 - Rien ne dépasse la largeur de l'écran : `e2e/mise-en-page.spec.ts` vérifie chaque écran en comparant `window.innerWidth` à la largeur de l'appareil
+- iPadOS floute une dizaine de pixels sous la barre d'état : rien à toucher dans cette bande (`--clear-top`). `showSystemBars(page)` simule les barres dans les tests
 - Écran allumé par `navigator.wakeLock` pendant la partie, redemandé au retour au premier plan. Un refus ne bloque pas le jeu
 - `navigator.storage.persist()` au premier lancement
 - `SwUpdate` : ne jamais recharger l'application pendant une partie. Hors ligne, `checkForUpdate()` répond `false` comme si l'application était à jour : ne l'affirmer qu'après `NO_NEW_VERSION_DETECTED`

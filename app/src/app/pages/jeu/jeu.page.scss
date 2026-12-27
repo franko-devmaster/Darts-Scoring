@@ -3,6 +3,10 @@
 main {
   --side-min: 300px;
   --top: env(safe-area-inset-top, 0px);
+  // iPadOS floute le contenu juste sous la barre d'état : les boutons du haut s'en écartent.
+  --clear-top: 18px;
+  // Au ras de l'indicateur d'accueil, sans le toucher.
+  --clear-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   --screen: 100vh;
   --board: min(calc(var(--screen) - var(--top)), calc(100vw - var(--side-min)));
 
@@ -26,7 +30,7 @@ app-board {
 
 // Le tableau de chiffres prend exactement la place de la cible.
 app-keypad {
-  padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 4px;
+  padding: var(--clear-top) max(12px, env(safe-area-inset-right)) var(--clear-bottom) 14px;
 }
 
 .side {
@@ -34,7 +38,7 @@ app-keypad {
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 8px 6px max(8px, env(safe-area-inset-bottom)) 12px;
+  padding: var(--clear-top) 6px var(--clear-bottom) 12px;
 }
 
 header {
@@ -43,7 +47,7 @@ header {
   align-items: center;
   color: var(--color-soft);
   font-size: 15px;
-  line-height: 1.25;
+  line-height: 1.1;
 
   p {
     margin-right: auto;
@@ -52,6 +56,18 @@ header {
   .btn {
     padding: 0 11px;
     font-size: 16px;
+  }
+}
+
+// Le type de jeu, lisible de loin.
+.format {
+  display: block;
+  color: var(--color-cream);
+  font: 600 23px/1.1 var(--font-title);
+  white-space: nowrap;
+
+  b {
+    font-size: 32px;
   }
 }
 
@@ -113,10 +129,11 @@ header {
       font-size: 22px;
     }
   }
+}
 
-  app-keypad {
-    padding-left: 14px;
-  }
+// Un panneau plus étroit laisse plus de largeur aux touches.
+main.keypad {
+  grid-template-columns: 366px minmax(0, 1fr);
 }
 
 @media (orientation: portrait) {
@@ -133,24 +150,40 @@ header {
   }
 
   app-keypad {
-    padding: 4px 12px max(12px, env(safe-area-inset-bottom));
+    padding: 12px 12px var(--clear-bottom);
   }
 
   // Des touches moins hautes laissent la place aux espaces et aux boutons.
   main.keypad {
     --side-min: 485px;
 
+    grid-template-columns: minmax(0, 1fr);
+
     app-keypad {
       --multiplier: 72px;
       --row-gap: 10px;
       --zone-gap: 8px;
-
-      padding: 12px 12px max(12px, env(safe-area-inset-bottom));
     }
   }
 
   .side {
-    padding: 8px 12px;
+    padding: var(--clear-top) 12px 8px;
+  }
+
+  .format {
+    font-size: 28px;
+
+    b {
+      font-size: 38px;
+    }
+  }
+
+  // En partie en sets, tout tient sur une ligne.
+  header p {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    font-size: 18px;
   }
 
   // Deux cartes par ligne ; un joueur seul garde toute la largeur.

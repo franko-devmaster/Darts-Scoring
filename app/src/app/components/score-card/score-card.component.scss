@@ -25,7 +25,7 @@
   grid-template:
     'who who who' auto 'remaining visit stats' minmax(0, 1fr) / auto minmax(0, 1fr)
     auto;
-  column-gap: 12px;
+  column-gap: 10px;
   align-items: center;
   height: 100%;
   padding: 7px 12px;
@@ -91,8 +91,7 @@
 
 .remaining {
   grid-area: remaining;
-  min-width: 1.3em;
-  font: 700 clamp(66px, 50cqh, 80px) / 0.85 var(--font-title);
+  font: 700 clamp(60px, 45cqh, 72px) / 0.85 var(--font-title);
 }
 
 .visit {
@@ -193,9 +192,11 @@
   .layout {
     --avatar: clamp(60px, 29cqh, 84px);
 
-    grid-template:
-      'who who' auto 'remaining stats' minmax(0, 1fr) 'visit visit' auto / minmax(0, 1fr)
-      auto;
+    // Quatre colonnes : les trois fléchettes et le total ; la moyenne commence au-dessus de la troisième.
+    grid-template-areas: 'who who who who' 'remaining remaining stats stats' 'slots slots slots total';
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 6px;
     padding: 8px 12px;
   }
 
@@ -208,18 +209,15 @@
   }
 
   .remaining {
-    font-size: clamp(100px, 43cqh, 124px);
+    font-size: clamp(88px, 37cqh, 108px);
   }
 
   .visit {
-    display: grid;
-    grid-template-columns: 3fr 1fr;
-    gap: 6px;
-    align-items: center;
-    justify-self: stretch;
+    display: contents;
   }
 
   .slots {
+    grid-area: slots;
     gap: 6px;
   }
 
@@ -230,7 +228,10 @@
   }
 
   .total {
+    grid-area: total;
+    min-height: 0;
     margin-top: 0;
+    text-align: center;
     font-size: 34px;
 
     small {
@@ -245,9 +246,35 @@
 
   .stats {
     font-size: 16px;
+    text-align: left;
 
     b {
-      font-size: 46px;
+      font-size: 44px;
+    }
+  }
+}
+
+// Quatre cartes en portrait, avec la barre d'état : tout se resserre.
+@container (max-height: 120px) {
+  .layout {
+    --avatar: 38px;
+
+    padding: 4px 12px;
+  }
+
+  .tally b {
+    font-size: 24px;
+  }
+
+  .stats {
+    line-height: 1.05;
+
+    b {
+      font-size: 22px;
+    }
+
+    span {
+      margin-top: 2px;
     }
   }
 }

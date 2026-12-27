@@ -78,7 +78,7 @@ test('le championnat du monde demande deux joueurs et adapte le format au tour',
   await option(page, 'Tour', 'Finale').click();
   await expect(page.getByText('7 sets à gagner')).toContainText('deux manches d’écart');
   await begin(page);
-  await expect(page.getByText('501, double')).toBeVisible();
+  await expect(page.getByText('501 double')).toBeVisible();
   await expect(activeCard(page)).toContainText('501');
 });
 

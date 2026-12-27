@@ -38,10 +38,10 @@ const ROWS = [0, 5, 10, 15].map((first) => [1, 2, 3, 4, 5].map((n) => first + n)
       </div>
     }
     <div class="line">
-      <button class="btn key" aria-label="25" (click)="press({ m: 1, v: 25 })">
+      <button class="btn key bull" aria-label="25" (click)="press({ m: 1, v: 25 })">
         25 <small>Bulle</small>
       </button>
-      <button class="btn key" aria-label="50" (click)="press({ m: 1, v: 50 })">
+      <button class="btn key bull" aria-label="50" (click)="press({ m: 1, v: 50 })">
         50 <small>Plein centre</small>
       </button>
     </div>

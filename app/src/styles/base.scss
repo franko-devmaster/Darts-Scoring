@@ -89,7 +89,7 @@ p {
   color: var(--color-deep);
 }
 
-/* Efface ou remplace des données. */
+/* Efface ou remplace des données, et « Loupé ». */
 .btn-danger {
   border-color: var(--color-red);
   background: var(--color-red);
@@ -168,6 +168,12 @@ p {
   flex: 1 1 100%;
   min-height: 60px;
   font-size: 19px;
+}
+
+.btn-undo {
+  border-color: var(--color-undo);
+  background: var(--color-undo);
+  color: var(--color-white);
 }
 
 .btn-pause {

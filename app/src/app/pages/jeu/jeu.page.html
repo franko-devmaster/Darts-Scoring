@@ -3,9 +3,12 @@
     <header>
       @if (store.game(); as game) {
         <p>
-          {{ game.config.start }}, {{ game.config.out === 'double' ? 'double' : 'simple' }}
+          <span class="format"
+            ><b>{{ game.config.start }}</b>
+            {{ game.config.out === 'double' ? 'double' : 'simple' }}</span
+          >
           @if (store.multi()) {
-            <br />Set {{ (store.state()?.set ?? 0) + 1 }}, manche
+            Set {{ (store.state()?.set ?? 0) + 1 }}, manche
             {{ (store.state()?.leg ?? 0) + 1 }}
           }
         </p>
@@ -37,15 +40,11 @@
     }
 
     <div class="keys">
-      <button
-        class="btn btn-danger"
-        [disabled]="!store.game()?.darts?.length"
-        (click)="store.undo()"
-      >
+      <button class="btn btn-undo" [disabled]="!store.game()?.darts?.length" (click)="store.undo()">
         <app-icon name="undo" />
         Annuler
       </button>
-      <button class="btn" (click)="throwDart({ m: 1, v: 0 })">Loupé</button>
+      <button class="btn btn-danger" (click)="throwDart({ m: 1, v: 0 })">Loupé</button>
     </div>
   </div>
 

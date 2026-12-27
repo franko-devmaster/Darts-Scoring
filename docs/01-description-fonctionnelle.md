@@ -46,10 +46,10 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 - F4.1 bis Le tableau de chiffres présente 1 à 20 en quatre lignes de cinq, puis 25 et 50. Simple, Double ou Triple se choisit avant le chiffre et revient à Simple après chaque fléchette. Cartes, « Annuler » et « Loupé », multiplicateur, chiffres, puis 25 et 50 forment des zones nettement séparées.
 - F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
 - F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
-- F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
+- F4.3 Loupé : bouton dédié rouge, ou toucher hors des zones de score.
 - F4.4 Affichage : cartes de même taille pour tous ; le joueur actif se distingue par une couleur qu'aucun bouton n'utilise et le libellé « Joueur actif ». Photo, reste, sets et manches, dernière volée et son total (la volée en cours pour le joueur actif), moyenne par volée et nombre de fléchettes sur toute la partie, volée en cours comprise.
 - F4.5 Passage automatique au joueur suivant, sans bloquer la saisie. La volée reste sur la carte du joueur ; une manche ou un set gagné s'y annonce jusqu'à la fléchette suivante.
-- F4.6 « Annuler », rouge avec une flèche de retour, retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
+- F4.6 « Annuler », gris ardoise avec une flèche de retour, retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
 - F4.8 L'écran reste allumé pendant la partie.
 - F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes, dans les cases libres de la volée.
@@ -174,3 +174,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 0.5.0 | Cartes des joueurs enrichies, photos, tableau de chiffres, « Annuler » en rouge. Acceptée sur l'iPad |
 | 1.0.0 | Première version stable : contenu de la 0.5.0, sans changement fonctionnel |
 | 1.1.0 | Anneau intérieur des simples élargi ; saisie par chiffres plus aérée, « Annuler » et « Loupé » plus hauts |
+| 1.2.0 | Écran de jeu dégagé de la barre d'état, panneau des scores plus étroit, type de jeu en grand, « Loupé » en rouge et « Annuler » en gris |
