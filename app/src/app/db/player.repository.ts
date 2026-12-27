@@ -18,6 +18,11 @@ export class PlayerRepository {
     await this.db.players.update(id, { name });
   }
 
+  /** Sans photo, retire celle du joueur. */
+  async setPhoto(id: number, photo: string | undefined): Promise<void> {
+    await this.db.players.update(id, { photo });
+  }
+
   /** Efface le joueur et ses statistiques, ou rien. */
   async remove(id: number): Promise<void> {
     await this.db.transaction('rw', this.db.players, this.db.results, async () => {

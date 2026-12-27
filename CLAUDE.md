@@ -28,7 +28,7 @@ app/
   src/app/
     game/          Moteur pur, sans Angular : replay, checkout, board-geometry, stats
     pages/         accueil, preparation, jeu, fin, statistiques, reglages
-    components/    board, score-card, visit-bar, choice-group...
+    components/    board, keypad, score-card, avatar, choice...
     datastore/     GameDatastore, PlayerDatastore, SettingsDatastore, StatsDatastore
     db/            schéma Dexie et repositories
     services/      WakeLockService, BackupService, AppUpdateService...
@@ -50,6 +50,8 @@ docs/
 - La partie en cours est écrite après chaque fléchette
 - La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touchstart` est annulé : sinon la fléchette gagnante clique sur l'écran de fin. `touch-action: none` sur la cible
 - La cible garde la taille maximale (toute la hauteur en paysage, toute la largeur en portrait) : tout ajout à l'écran de jeu se loge dans la place restante. `e2e/mise-en-page.spec.ts` le vérifie à 1, 2 et 4 joueurs
+- Le tableau de chiffres (`app-keypad`) prend la place de la cible et produit les mêmes `Dart`, sans `x` ni `y`
+- Photo d'un joueur : seulement dans `players`, lue par `PlayerDatastore.photoOf(id)`, jamais copiée dans la partie
 - Aucun message ni animation ne bloque la saisie
 
 ## Conventions Angular
@@ -70,12 +72,13 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-bg` | `#12382b` | Fond |
 | `--color-deep` | `#0b261d` | Panneaux, champs de saisie |
 | `--color-line` | `#3c6354` | Bordures |
-| `--color-cream` | `#f5ecd7` | Texte, joueur actif, sélection |
+| `--color-cream` | `#f5ecd7` | Texte, sélection |
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
 | `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
-| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, cible. Jamais une action normale |
+| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, « Annuler » pendant la partie, cible. Jamais une autre action |
 | `--color-button` | `#9cc4ac` | Boutons : fond du principal (libellé `--color-deep`), contour et libellé du secondaire |
+| `--color-active` | `#2a6f9e` | Carte du joueur actif, jamais un bouton |
 | `--color-pause` | `#a9d3ee` | « Mettre en pause » |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
@@ -128,7 +131,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - `npm run build:pages` construit sous `/Darts-Scoring/` et copie `index.html` en `404.html` pour les routes profondes. Le commit affiché dans Réglages vient de `BUILD_COMMIT`
 - `npm run icons` régénère icônes et écrans de lancement
 - `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
-- `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible
+- `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible, `pressKeys()` le tableau de chiffres
 - `src/test-setup.ts` charge `fake-indexeddb` pour tous les tests unitaires
 - `saved(page)` avant tout `goto` ou `reload` qui suit une écriture, `toHaveCount` avant de mesurer une liste : sinon le test échoue une fois sur plusieurs
 - Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`

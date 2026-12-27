@@ -16,6 +16,7 @@
               [attr.aria-label]="'Ajouter ' + player.name"
               (click)="add(player)"
             >
+              <app-avatar [name]="player.name" [photo]="player.photo" />
               <span class="name">{{ player.name }}</span>
               <app-icon name="add" />
             </button>
@@ -51,6 +52,7 @@
       <h2 id="partie">Joueurs de la partie ({{ players().length }}/{{ maxPlayers() }})</h2>
       @for (player of players(); track $index) {
         <div class="player">
+          <app-avatar [name]="player.name" [photo]="registered.photoOf(player.id)" />
           <div class="who">
             <p class="name">{{ $index + 1 }}. {{ player.name }}</p>
             @if (!player.id) {

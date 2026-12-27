@@ -4,7 +4,14 @@ const backup = (): Backup => ({
   app: 'flechettes',
   format: 1,
   exportedAt: '2026-12-26T10:00:00.000Z',
-  players: [{ id: 4, name: 'Anna', createdAt: '2026-12-01T10:00:00.000Z' }],
+  players: [
+    {
+      id: 4,
+      name: 'Anna',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      photo: 'data:image/jpeg;base64,/9j/4A==',
+    },
+  ],
   results: [
     {
       playerId: 4,
@@ -22,7 +29,7 @@ const backup = (): Backup => ({
       ],
     },
   ],
-  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 } },
+  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 }, inputMode: 'keypad' },
 });
 
 describe('parseBackup', () => {
@@ -40,12 +47,19 @@ describe('parseBackup', () => {
     expect(parseBackup(JSON.stringify(file))).toEqual(backup());
   });
 
+  it('when a player has no photo should accept it', () => {
+    const { id, name, createdAt } = backup().players[0];
+    const file = { ...backup(), players: [{ id, name, createdAt }] };
+    expect(parseBackup(JSON.stringify(file))).toEqual(file);
+  });
+
   it('should drop unknown fields', () => {
     const file = { ...backup(), extra: 1, players: [{ ...backup().players[0], extra: 1 }] };
     expect(parseBackup(JSON.stringify(file))).toEqual(backup());
   });
 
   const leg = (dart: unknown) => ({ results: [{ ...backup().results[0], legs: [[dart]] }] });
+  const withPhoto = (photo: string) => ({ players: [{ ...backup().players[0], photo }] });
   it.each<[string, object]>([
     ['another application', { app: 'macave' }],
     ['a newer format', { format: 2 }],
@@ -54,6 +68,10 @@ describe('parseBackup', () => {
     ['an empty name', { players: [{ ...backup().players[0], name: ' ' }] }],
     ['a name too long', { players: [{ ...backup().players[0], name: 'x'.repeat(17) }] }],
     ['the same player twice', { players: [backup().players[0], backup().players[0]] }],
+    ['a remote photo', withPhoto('https://example.com/a.jpg')],
+    ['an SVG photo', withPhoto('data:image/svg+xml;base64,AAAA')],
+    ['a huge photo', withPhoto('data:image/jpeg;base64,' + 'A'.repeat(200_000))],
+    ['an unknown input mode', { settings: { inputMode: 'voix' } }],
     ['a result without its player', { players: [] }],
     ['an impossible zone', leg({ m: 1, v: 23 })],
     ['a triple bull', leg({ m: 3, v: 50 })],

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Player } from '../db/flechettes-db';
 import { PlayerRepository } from '../db/player.repository';
 
@@ -13,6 +13,15 @@ export class PlayerDatastore {
 
   /** Joueurs enregistrés, par ordre alphabétique. */
   readonly players = this._players.asReadonly();
+
+  private readonly photos = computed(
+    () => new Map(this._players().map(({ id, photo }) => [id, photo])),
+  );
+
+  /** Photo d'un joueur ; aucune pour un invité. */
+  photoOf(id: number | undefined): string | undefined {
+    return id === undefined ? undefined : this.photos().get(id);
+  }
 
   async load(): Promise<void> {
     try {
@@ -36,6 +45,17 @@ export class PlayerDatastore {
       await this.repository.rename(id, trimmed);
       this.set(this._players().map((item) => (item.id === id ? { ...item, name: trimmed } : item)));
     });
+  }
+
+  /** Sans photo, retire celle du joueur. */
+  async setPhoto(id: number, photo?: string): Promise<PlayerError | null> {
+    try {
+      await this.repository.setPhoto(id, photo);
+      this.set(this._players().map((item) => (item.id === id ? { ...item, photo } : item)));
+      return null;
+    } catch {
+      return 'storage';
+    }
   }
 
   /** Supprime aussi les statistiques du joueur. */

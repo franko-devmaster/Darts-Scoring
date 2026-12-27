@@ -4,6 +4,8 @@ const PATHS = {
   add: 'M12 5v14M5 12h14',
   up: 'M12 19V5M6 11l6-6 6 6',
   remove: 'M6 6l12 12M18 6L6 18',
+  undo: 'M9 4L4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11h-3',
+  camera: 'M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4',
 } as const;
 
 /** Icône décorative : le bouton qui la contient porte le libellé. */

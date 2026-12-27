@@ -27,7 +27,7 @@ async function save(page: Page): Promise<Buffer> {
 
 const choose = (page: Page, buffer: Buffer) =>
   page
-    .locator('input[type=file]')
+    .locator('app-backup-form input[type=file]')
     .setInputFiles({ name: 'sauvegarde.json', mimeType: 'application/json', buffer });
 
 test('sauvegarder, supprimer un joueur, restaurer : tout revient', async ({ page }) => {

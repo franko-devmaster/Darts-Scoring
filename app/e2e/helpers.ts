@@ -76,6 +76,19 @@ export async function throwDarts(page: Page, darts: string): Promise<void> {
   }
 }
 
+/** Le tableau de chiffres : `pressKeys(page, 'T20 5 50')`. « 0 » passe par « Loupé ». */
+export async function pressKeys(page: Page, darts: string): Promise<void> {
+  const pad = page.locator('app-keypad');
+  for (const dart of darts.split(' ')) {
+    const name = { T: 'Triple', D: 'Double' }[dart[0]];
+    if (name) await pad.getByRole('button', { name, exact: true }).tap();
+    const value = dart.replace(/[TD]/, '');
+    const key = Number(value) > 20 ? value : `${name ?? 'Simple'} ${value}`;
+    if (value === '0') await page.getByRole('button', { name: 'Loupé' }).tap();
+    else await pad.getByRole('button', { name: key, exact: true }).tap();
+  }
+}
+
 export const activeCard = (page: Page) => page.locator('app-score-card[aria-current=true]');
 export const card = (page: Page, player: string) =>
   page.locator('app-score-card').filter({ hasText: player });

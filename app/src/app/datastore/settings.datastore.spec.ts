@@ -24,6 +24,13 @@ describe('SettingsDatastore', () => {
     expect((await reopen()).setsDefaults()).toEqual(config);
   });
 
+  it('setInputMode should survive closing the app, the board being the default', async () => {
+    const sut = await reopen();
+    expect(sut.inputMode()).toBe('board');
+    await sut.setInputMode('keypad');
+    expect((await reopen()).inputMode()).toBe('keypad');
+  });
+
   it('setSetsDefaults when storage fails should keep the choice and report it', async () => {
     const sut = await reopen();
     vi.spyOn(TestBed.inject(SettingsRepository), 'saveSetsDefaults').mockRejectedValue(new Error());

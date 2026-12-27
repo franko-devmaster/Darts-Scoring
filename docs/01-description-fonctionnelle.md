@@ -19,6 +19,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 ### E1. Joueurs
 
 - F1.1 Un joueur enregistré est créé, renommé et supprimé **uniquement dans Réglages**, avec son seul prénom (16 caractères au plus).
+- F1.1 bis Un joueur enregistré peut avoir une photo, prise ou choisie sur l'iPad dans Réglages. Elle est recadrée au centre et réduite à 256 px. Sans photo, et pour un invité, l'initiale s'affiche.
 - F1.2 La suppression demande confirmation et efface aussi ses statistiques.
 - F1.3 Un invité s'ajoute pendant la préparation d'une partie. Rien n'est conservé pour lui après la partie, ni prénom ni fléchettes.
 - F1.4 Une partie réunit 1 à 4 joueurs, dans un ordre modifiable. La préparation commence toujours vide ; seule la revanche reprend les mêmes joueurs.
@@ -41,13 +42,14 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 
 ### E4. Saisie et écran de jeu
 
-- F4.1 La cible dessinée est le seul moyen de saisir un score : zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
+- F4.1 Deux saisies au choix, « Cible » ou « Chiffres », à changer à tout moment, même pendant une volée. Le dernier choix est retenu. La cible dessinée a des zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
+- F4.1 bis Le tableau de chiffres présente 1 à 20 en quatre lignes de cinq, puis 25 et 50. Simple, Double ou Triple se choisit avant le chiffre et revient à Simple après chaque fléchette.
 - F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
 - F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
 - F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
-- F4.4 Affichage : cartes de même taille pour tous ; le joueur actif se distingue par la couleur et le libellé « Joueur actif ». Reste, sets et manches en grand, fléchettes et total de la volée, dernière volée.
-- F4.5 Passage automatique au joueur suivant, avec un résumé de la volée affiché jusqu'à la fléchette suivante, sans bloquer la saisie.
-- F4.6 « Annuler » retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
+- F4.4 Affichage : cartes de même taille pour tous ; le joueur actif se distingue par une couleur qu'aucun bouton n'utilise et le libellé « Joueur actif ». Photo, reste, sets et manches, dernière volée et son total (la volée en cours pour le joueur actif), moyenne par volée et nombre de fléchettes sur toute la partie, volée en cours comprise.
+- F4.5 Passage automatique au joueur suivant, sans bloquer la saisie. La volée reste sur la carte du joueur ; une manche ou un set gagné s'y annonce jusqu'à la fléchette suivante.
+- F4.6 « Annuler », rouge avec une flèche de retour, retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
 - F4.8 L'écran reste allumé pendant la partie.
 - F4.9 Suggestion de sortie quand elle est possible avec les fléchettes restantes, dans les cases libres de la volée.
@@ -75,7 +77,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 ### E7. Données
 
-- F7.1 Export d'une sauvegarde JSON complète, avec numéro de version du format. La partie en cours n'en fait pas partie.
+- F7.1 Export d'une sauvegarde JSON complète, photos comprises, avec numéro de version du format. La partie en cours n'en fait pas partie.
 - F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien. Refusé pendant une partie.
 - F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis. Sans aucun export, le délai part de la première partie. Le rappel s'affiche sur l'accueil.
 
@@ -97,10 +99,10 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 | Table | Contenu |
 |---|---|
-| `players` | `id`, `name`, `createdAt` |
+| `players` | `id`, `name`, `createdAt`, `photo` (JPEG en `data:`, facultative) |
 | `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` et point touché, pour le réafficher |
 | `results` | Une ligne par **joueur enregistré** et par partie terminée : `playerId`, date, score de départ, sortie, partie en solo ou non, victoire, sets gagnés, fléchettes de chaque manche |
-| `settings` | Valeurs par défaut, date du dernier export |
+| `settings` | Valeurs par défaut, saisie choisie, date du dernier export |
 
 - La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
 - **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les fléchettes des joueurs enregistrés sont gardées manche par manche, et chaque manche se rejoue.
@@ -128,7 +130,7 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 
 | Sujet | Décision |
 |---|---|
-| Saisie | Cible dessinée, sans boutons de chiffres ni de multiplicateur |
+| Saisie | Cible dessinée ou tableau de chiffres, au choix (0.5.0) |
 | Claude | Aucune intégration |
 | Création de joueurs | Dans Réglages seulement |
 | Invités | Rien n'est conservé |
@@ -169,3 +171,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 0.4.1 | Boutons de « Quitter », cadres de la préparation, joueurs de la dernière partie non reproposés, sous-titre de l'accueil |
 | 0.4.2 | Parties rapides sans rouge sur l'accueil, listes de joueurs sur une colonne |
 | 0.4.3 | Boutons principaux et secondaires distincts des champs de saisie, rouge réservé à ce qui efface ou annule |
+| 0.5.0 | Cartes des joueurs enrichies, photos, tableau de chiffres, « Annuler » en rouge |

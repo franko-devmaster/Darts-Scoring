@@ -3,62 +3,62 @@
     <header>
       @if (store.game(); as game) {
         <p>
-          {{ game.config.start }}, sortie {{ game.config.out === 'double' ? 'double' : 'simple' }}
+          {{ game.config.start }}, {{ game.config.out === 'double' ? 'double' : 'simple' }}
           @if (store.multi()) {
             <br />Set {{ (store.state()?.set ?? 0) + 1 }}, manche
             {{ (store.state()?.leg ?? 0) + 1 }}
           }
         </p>
       }
+      <div class="modes" role="group" aria-label="Saisie">
+        @for (mode of modes; track mode.value) {
+          <button
+            class="btn"
+            [class.btn-on]="settings.inputMode() === mode.value"
+            [attr.aria-pressed]="settings.inputMode() === mode.value"
+            (click)="settings.setInputMode(mode.value)"
+          >
+            {{ mode.label }}
+          </button>
+        }
+      </div>
       <button class="btn" (click)="quit.open()">Quitter</button>
     </header>
 
     <div class="scores">
       @for (card of cards(); track $index) {
-        <app-score-card
-          [name]="card.name"
-          [remaining]="card.remaining"
-          [active]="card.active"
-          [lastVisit]="card.lastVisit"
-          [tally]="card.tally"
-        />
+        <app-score-card [card]="card" />
       }
     </div>
 
-    <p class="recap" [class.bust]="recap()?.bust" [class.won]="recap()?.won" role="status">
-      {{ recap()?.text }}
-    </p>
+    <p class="visually-hidden" role="status">{{ recap() }}</p>
     @if (store.saveFailed()) {
-      <p class="recap bust" role="alert">Sauvegarde impossible : ne fermez pas l’application.</p>
+      <p class="alert" role="alert">Sauvegarde impossible : ne fermez pas l’application.</p>
     }
 
-    <div class="controls">
-      <div class="volley">
-        @for (slot of slots(); track $index) {
-          <span class="slot" [class.aiming]="slot.aiming" [class.advice]="slot.advice">
-            @if (slot.advice) {
-              <small>Sortie</small>
-            }
-            {{ slot.label }}
-          </span>
-        }
-        <span class="slot total" aria-label="Total de la volée">{{ total() }}</span>
-      </div>
-      <div class="keys">
-        <button class="btn" [disabled]="!store.game()?.darts?.length" (click)="store.undo()">
-          Annuler
-        </button>
-        <button class="btn" (click)="throwDart({ m: 1, v: 0 })">Loupé</button>
-      </div>
+    <div class="keys">
+      <button
+        class="btn btn-danger"
+        [disabled]="!store.game()?.darts?.length"
+        (click)="store.undo()"
+      >
+        <app-icon name="undo" />
+        Annuler
+      </button>
+      <button class="btn" (click)="throwDart({ m: 1, v: 0 })">Loupé</button>
     </div>
   </div>
 
-  <app-board
-    [interactive]="true"
-    [marks]="volley()"
-    (aimed)="aimed.set($event)"
-    (thrown)="throwDart($event)"
-  />
+  @if (settings.inputMode() === 'keypad') {
+    <app-keypad (thrown)="throwDart($event)" />
+  } @else {
+    <app-board
+      [interactive]="true"
+      [marks]="volley()"
+      (aimed)="aimed.set($event)"
+      (thrown)="throwDart($event)"
+    />
+  }
 
   <app-dialog
     #quit

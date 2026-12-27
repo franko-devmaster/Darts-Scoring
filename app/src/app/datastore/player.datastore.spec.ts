@@ -41,6 +41,26 @@ describe('PlayerDatastore', () => {
     expect((await reopen()).players()[0]).toMatchObject({ id, name: 'Zoé' });
   });
 
+  it('setPhoto should survive closing the app, and be removable', async () => {
+    await sut.add('Anna');
+    const { id } = sut.players()[0];
+    await sut.setPhoto(id, 'data:image/jpeg;base64,AAAA');
+    expect(sut.photoOf(id)).toBe('data:image/jpeg;base64,AAAA');
+    sut = await reopen();
+    expect(sut.photoOf(id)).toBe('data:image/jpeg;base64,AAAA');
+    await sut.setPhoto(id);
+    expect((await reopen()).players()[0].photo).toBeUndefined();
+    expect(sut.photoOf(undefined)).toBeUndefined();
+  });
+
+  it('setPhoto when storage fails should report it and keep the previous one', async () => {
+    await sut.add('Anna');
+    const { id } = sut.players()[0];
+    vi.spyOn(TestBed.inject(PlayerRepository), 'setPhoto').mockRejectedValue(new Error('quota'));
+    expect(await sut.setPhoto(id, 'data:image/jpeg;base64,AAAA')).toBe('storage');
+    expect(sut.photoOf(id)).toBeUndefined();
+  });
+
   it('remove should delete the results of that player only', async () => {
     await sut.add('Anna');
     await sut.add('Marc');
