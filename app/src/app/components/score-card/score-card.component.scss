@@ -1,105 +1,255 @@
-// La carte est un conteneur : les chiffres grandissent avec la place, donc avec moins de joueurs.
+// La carte est un conteneur : elle change de disposition selon la hauteur dont elle dispose.
 :host {
+  --quiet: var(--color-soft);
+
   container-type: size;
-  display: grid;
-  flex: 1 1 0;
-  grid-template: 'name info' auto 'tally remaining' minmax(0, 1fr) / minmax(0, 1fr) auto;
-  column-gap: 12px;
-  max-height: 260px;
-  padding: 6px 14px;
+  display: block;
+  min-height: 0;
+  max-height: 290px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--color-deep);
 }
 
+:host(.active) {
+  --quiet: var(--color-white);
+
+  background: var(--color-active);
+  color: var(--color-white);
+}
+
+.layout {
+  --avatar: clamp(40px, 32cqh, 56px);
+
+  display: grid;
+  grid-template: 'who who who' auto 'remaining visit stats' minmax(0, 1fr) / auto minmax(
+      0,
+      1fr
+    ) auto;
+  column-gap: 12px;
+  align-items: center;
+  height: 100%;
+  padding: 7px 12px;
+}
+
+.who {
+  display: flex;
+  grid-area: who;
+  gap: 10px;
+  align-items: center;
+}
+
+.identity {
+  flex: 1;
+}
+
 .name {
-  grid-area: name;
   overflow: hidden;
   font-size: 20px;
   font-weight: 600;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .info {
-  grid-area: info;
-  justify-self: end;
-  color: var(--color-soft);
-  font-size: 15px;
-  line-height: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.news {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-weight: 600;
+
+  &.bust {
+    background: var(--color-red);
+    color: var(--color-white);
+  }
 }
 
 .tally {
   display: flex;
-  grid-area: tally;
-  gap: 16px;
-  align-self: center;
-  color: var(--color-soft);
-  font-size: 15px;
+  gap: 12px;
+  color: var(--quiet);
+  font-size: 13px;
   line-height: 1.1;
-
-  span {
-    min-width: 46px;
-  }
+  text-align: center;
 
   b {
     display: block;
     color: var(--color-cream);
-    font: 700 clamp(44px, 44cqh, 84px) / 0.95 var(--font-title);
+    font: 700 28px/1 var(--font-title);
   }
 }
 
 .remaining {
   grid-area: remaining;
-  align-self: center;
-  font: 700 clamp(64px, 66cqh, 150px) / 0.85 var(--font-title);
+  min-width: 1.3em;
+  font: 700 clamp(66px, 50cqh, 80px) / 0.85 var(--font-title);
+}
+
+.visit {
+  grid-area: visit;
+  justify-self: center;
+  text-align: center;
+}
+
+.slots {
+  display: flex;
+  gap: 4px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  font: 700 21px var(--font-title);
+
+  &.dart {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &.empty {
+    border-color: var(--color-line);
+  }
+
+  &.advice {
+    border-color: var(--quiet);
+    border-style: dashed;
+  }
+
+  &.aiming {
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+}
+
+.total {
+  min-height: 24px;
+  margin-top: 3px;
+  font: 700 24px/1 var(--font-title);
+
+  small {
+    font: 500 14px var(--font-text);
+  }
+}
+
+.total.bust {
+  justify-self: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--color-red);
+  color: var(--color-white);
+}
+
+.stats {
+  grid-area: stats;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: right;
+
+  b {
+    display: block;
+    color: var(--color-cream);
+    font: 700 25px/1 var(--font-title);
+  }
+
+  span {
+    display: block;
+    margin-top: 5px;
+    font-weight: 600;
+  }
 }
 
 :host(.active) {
-  background: var(--color-cream);
-  color: var(--color-ink);
-
-  .info {
-    color: var(--color-ink);
-    font-weight: 600;
+  .slot.dart {
+    background: rgb(0 0 0 / 22%);
   }
 
-  .tally {
-    color: var(--color-ink-soft);
+  .slot.empty {
+    border-color: var(--color-white);
+  }
 
-    b {
-      color: var(--color-ink);
-    }
+  b {
+    color: var(--color-white);
   }
 }
 
-@media (orientation: portrait) {
-  :host {
-    grid-template: 'name' auto 'info' auto 'remaining' minmax(0, 1fr) 'tally' auto / minmax(0, 1fr);
-    max-height: none;
+// Une carte haute, à un ou deux joueurs : la volée passe sous le score.
+@container (min-height: 225px) {
+  .layout {
+    --avatar: clamp(60px, 29cqh, 84px);
+
+    grid-template: 'who who' auto 'remaining stats' minmax(0, 1fr) 'visit visit' auto / minmax(
+        0,
+        1fr
+      ) auto;
     padding: 8px 12px;
   }
 
-  .info {
-    justify-self: start;
-    min-height: 20px;
-    line-height: 20px;
+  .name {
+    font-size: 24px;
   }
 
   .tally b {
-    display: inline;
-    font-size: 40px;
-  }
-
-  .tally {
-    gap: 8px;
-
-    span {
-      min-width: 0;
-    }
+    font-size: 36px;
   }
 
   .remaining {
-    font-size: min(46cqh, 50cqw);
+    font-size: clamp(100px, 43cqh, 124px);
+  }
+
+  .visit {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 6px;
+    align-items: center;
+    justify-self: stretch;
+  }
+
+  .slots {
+    gap: 6px;
+  }
+
+  .slot {
+    flex: 1;
+    height: clamp(46px, 19cqh, 54px);
+    font-size: 28px;
+  }
+
+  .total {
+    margin-top: 0;
+    font-size: 34px;
+
+    small {
+      display: block;
+      line-height: 1.15;
+    }
+
+    &.bust {
+      font-size: 24px;
+    }
+  }
+
+  .stats {
+    font-size: 16px;
+
+    b {
+      font-size: 46px;
+    }
   }
 }

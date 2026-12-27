@@ -1,5 +1,5 @@
 import { Dart, GameConfig } from '../game/replay';
-import { Player, Result } from './flechettes-db';
+import { InputMode, Player, Result } from './flechettes-db';
 
 export const BACKUP_FORMAT = 1;
 
@@ -10,8 +10,11 @@ export interface Backup {
   exportedAt: string;
   players: Player[];
   results: Result[];
-  settings: { setsDefaults?: GameConfig };
+  settings: { setsDefaults?: GameConfig; inputMode?: InputMode };
 }
+
+/** Très au-dessus d'une photo réduite par `PhotoService`. */
+const PHOTO_MAX_LENGTH = 200_000;
 
 type Row = Record<string, unknown>;
 
@@ -52,10 +55,25 @@ function dart(value: unknown): Dart {
   return { m: int(m, 1, single ? 1 : 3) as Dart['m'], v: points };
 }
 
+function photo(value: unknown): string {
+  check(typeof value === 'string' && value.length <= PHOTO_MAX_LENGTH);
+  check(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value));
+  return value;
+}
+function inputMode(value: unknown): InputMode {
+  check(value === 'board' || value === 'keypad');
+  return value;
+}
+
 function player(value: unknown): Player {
-  const { id, name, createdAt } = row(value);
+  const { id, name, createdAt, photo: image } = row(value);
   check(typeof name === 'string' && name.trim().length > 0 && name.length <= 16);
-  return { id: int(id, 1), name, createdAt: date(createdAt) };
+  return {
+    id: int(id, 1),
+    name,
+    createdAt: date(createdAt),
+    ...(image !== undefined && { photo: photo(image) }),
+  };
 }
 
 function result(value: unknown): Result {
@@ -102,6 +120,9 @@ export function parseBackup(text: string): Backup | null {
       settings: {
         ...(settings['setsDefaults'] !== undefined && {
           setsDefaults: config(settings['setsDefaults']),
+        }),
+        ...(settings['inputMode'] !== undefined && {
+          inputMode: inputMode(settings['inputMode']),
         }),
       },
     };

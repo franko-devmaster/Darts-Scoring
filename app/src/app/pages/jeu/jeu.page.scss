@@ -7,6 +7,7 @@ main {
   --board: min(calc(var(--screen) - var(--top)), calc(100vw - var(--side-min)));
 
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) var(--board);
   height: var(--screen);
   padding-top: var(--top);
@@ -23,6 +24,11 @@ app-board {
   height: var(--board);
 }
 
+// Le tableau de chiffres prend exactement la place de la cible.
+app-keypad {
+  padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 4px;
+}
+
 .side {
   display: flex;
   flex-direction: column;
@@ -33,96 +39,73 @@ app-board {
 
 header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  align-items: center;
   color: var(--color-soft);
+  font-size: 15px;
+  line-height: 1.25;
+
+  p {
+    margin-right: auto;
+  }
+
+  .btn {
+    padding: 0 11px;
+    font-size: 16px;
+  }
+}
+
+// Deux moitiés d'un même sélecteur.
+.modes {
+  display: flex;
+  flex: none;
+
+  .btn:first-child {
+    border-right: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  .btn:last-child {
+    border-left: 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .btn-on {
+    border-color: var(--color-button);
+  }
 }
 
 .scores {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-auto-rows: minmax(0, 1fr);
   gap: 8px;
   min-height: 0;
 }
 
-.recap {
-  min-height: 34px;
+.alert {
   padding: 5px 10px;
-  overflow: hidden;
   border-radius: var(--radius);
+  background: var(--color-red);
+  color: var(--color-white);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &.won {
-    background: var(--color-cream);
-    color: var(--color-ink);
-  }
-
-  &.bust {
-    background: var(--color-red);
-    color: var(--color-white);
-  }
 }
 
-.controls,
 .keys {
   display: grid;
-  gap: 8px;
-}
-
-.keys {
   grid-template-columns: 1fr 1fr;
+  gap: 8px;
 
   .btn {
+    gap: 10px;
     min-height: 60px;
     font-size: 20px;
   }
 }
 
-.volley {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.slot {
-  display: grid;
-  place-items: center;
-  height: 56px;
-  border: 2px solid var(--color-line);
-  border-radius: var(--radius);
-  font: 700 28px var(--font-title);
-
-  &.aiming {
-    border-color: var(--color-cream);
-    background: var(--color-cream);
-    color: var(--color-ink);
-  }
-
-  &.advice {
-    align-content: center;
-    border-style: dashed;
-    color: var(--color-soft);
-    font-size: 22px;
-    line-height: 1.05;
-
-    small {
-      font: 500 13px / 1.1 var(--font-text);
-    }
-  }
-
-  &.total {
-    border-color: transparent;
-    background: var(--color-deep);
-  }
-}
-
 @media (orientation: portrait) {
   main {
-    --side-min: 316px;
+    --side-min: 389px;
     --board: min(100vw, calc(var(--screen) - var(--top) - var(--side-min)));
 
     grid-template-rows: minmax(0, 1fr) var(--board);
@@ -133,19 +116,16 @@ header {
     justify-self: center;
   }
 
+  app-keypad {
+    padding: 4px 12px max(12px, env(safe-area-inset-bottom));
+  }
+
   .side {
     padding: 8px 12px;
   }
 
-  .scores {
-    flex-direction: row;
-  }
-
-  .controls {
-    grid-template-columns: 3fr 2fr;
-  }
-
-  .keys .btn {
-    min-height: 56px;
+  // Deux cartes par ligne ; un joueur seul garde toute la largeur.
+  .scores:has(:nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
   }
 }

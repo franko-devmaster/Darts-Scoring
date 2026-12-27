@@ -37,6 +37,7 @@
 }
 
 .pick {
+  gap: 12px;
   min-height: 60px;
 }
 
@@ -61,7 +62,7 @@
   align-items: center;
   gap: 8px;
   min-height: 60px;
-  padding: 6px 6px 6px 16px;
+  padding: 6px 6px 6px 12px;
   border-radius: var(--radius);
   background: var(--color-deep);
 }

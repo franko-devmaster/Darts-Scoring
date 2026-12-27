@@ -1,39 +1,97 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Visit } from '../../game/replay';
+import { AvatarComponent } from '../avatar/avatar.component';
+
+export interface ScoreSlot {
+  label: string;
+  /** `aiming` : sous le doigt ; `advice` : sortie conseillée. */
+  kind: 'dart' | 'aiming' | 'advice' | 'empty';
+}
+
+export interface ScoreCard {
+  name: string;
+  photo?: string;
+  guest: boolean;
+  active: boolean;
+  remaining: number;
+  /** Sets et manches gagnés, dans une partie qui en compte plusieurs. */
+  tally: { sets: number; legs: number } | null;
+  /** Volée en cours du joueur actif, sinon sa dernière volée. */
+  slots: ScoreSlot[];
+  total: number | null;
+  bust: boolean;
+  /** Événement de la volée qui vient de finir. */
+  news: { text: string; bust: boolean } | null;
+  /** Sur toute la partie. */
+  average: number | null;
+  darts: number;
+}
 
 /** Carte d'un joueur. Toutes ont la même taille : l'actif se distingue par la couleur et le libellé. */
 @Component({
   selector: 'app-score-card',
+  imports: [AvatarComponent, DecimalPipe],
   template: `
-    <p class="name">{{ name() }}</p>
-    <p class="info">
-      @if (active()) {
-        Joueur actif
-      } @else if (lastVisit(); as visit) {
-        {{ visit.bust ? 'Volée annulée' : 'Volée ' + visit.score }}
-      }
-    </p>
-    @if (tally(); as tally) {
-      <p class="tally">
-        <span
-          ><b>{{ tally.sets }}</b> {{ tally.sets > 1 ? 'sets' : 'set' }}</span
-        >
-        <span
-          ><b>{{ tally.legs }}</b> {{ tally.legs > 1 ? 'manches' : 'manche' }}</span
-        >
+    @let c = card();
+    <div class="layout">
+      <div class="who">
+        <app-avatar [name]="c.name" [photo]="c.photo" />
+        <div class="identity">
+          <p class="name">{{ c.name }}</p>
+          <p class="info">
+            @if (c.active) {
+              <span>Joueur actif</span>
+            } @else if (c.guest && !c.news) {
+              <span>Invité</span>
+            }
+            @if (c.news; as news) {
+              <span class="news" [class.bust]="news.bust">{{ news.text }}</span>
+            }
+          </p>
+        </div>
+        @if (c.tally; as tally) {
+          <p class="tally">
+            <span
+              ><b>{{ tally.sets }}</b> {{ tally.sets > 1 ? 'sets' : 'set' }}</span
+            >
+            <span
+              ><b>{{ tally.legs }}</b> {{ tally.legs > 1 ? 'manches' : 'manche' }}</span
+            >
+          </p>
+        }
+      </div>
+      <p class="remaining">{{ c.remaining }}</p>
+      <div class="visit">
+        <div class="slots">
+          @for (slot of c.slots; track $index) {
+            <span class="slot" [class]="slot.kind">
+              @if (slot.kind === 'advice') {
+                <span class="visually-hidden">Sortie </span>
+              }
+              {{ slot.label }}
+            </span>
+          }
+        </div>
+        <p class="total" [class.bust]="c.bust">
+          @if (c.bust) {
+            Annulée
+          } @else if (c.total !== null) {
+            {{ c.total }}
+          } @else if (c.slots[0].kind === 'advice') {
+            <small>Sortie possible</small>
+          }
+        </p>
+      </div>
+      <p class="stats">
+        <b>{{ c.average === null ? '-' : (c.average | number: '1.1-1') }}</b> moyenne
+        <span>{{ c.darts }} {{ c.darts > 1 ? 'fléchettes' : 'fléchette' }}</span>
       </p>
-    }
-    <p class="remaining">{{ remaining() }}</p>
+    </div>
   `,
   styleUrl: './score-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.active]': 'active()', '[attr.aria-current]': 'active() || null' },
+  host: { '[class.active]': 'card().active', '[attr.aria-current]': 'card().active || null' },
 })
 export class ScoreCardComponent {
-  readonly name = input.required<string>();
-  readonly remaining = input.required<number>();
-  readonly lastVisit = input<Visit>();
-  /** Sets et manches gagnés, dans une partie qui en compte plusieurs. */
-  readonly tally = input<{ sets: number; legs: number } | null>(null);
-  readonly active = input(false);
+  readonly card = input.required<ScoreCard>();
 }

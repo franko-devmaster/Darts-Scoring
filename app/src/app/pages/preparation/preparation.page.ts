@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { ChoiceComponent, OUT_OPTIONS } from '../../components/choice/choice.component';
 import { DialogComponent } from '../../components/dialog/dialog.component';
 import { IconComponent } from '../../components/icon/icon.component';
@@ -25,6 +26,7 @@ export type GameMode = 'rapide' | 'sets' | 'championnat';
 @Component({
   selector: 'app-preparation',
   imports: [
+    AvatarComponent,
     ChoiceComponent,
     DialogComponent,
     IconComponent,

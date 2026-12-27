@@ -76,7 +76,7 @@ for (const { players, format } of [
     // Toute la hauteur en paysage, toute la largeur en portrait.
     expect(board?.height).toBeCloseTo(info.project.name === 'paysage' ? height : width, 0);
 
-    for (const element of await page.locator('app-score-card, .slot, .recap, .side button').all()) {
+    for (const element of await page.locator('app-score-card, .slot, .side button').all()) {
       const box = await element.boundingBox();
       if (!box || !board) throw new Error('Élément sans boîte');
       expect(box.y + box.height).toBeLessThanOrEqual(height);
@@ -109,12 +109,94 @@ for (const path of ['partie-rapide/501', 'partie-en-sets', 'championnat']) {
   });
 }
 
-test('le résumé d’une manche gagnée tient avec un prénom de 16 caractères', async ({ page }) => {
+/** Textes d'une carte coupés par son cadre, ou qui en recouvrent un autre. */
+const cardProblems = (page: Page) =>
+  page.locator('app-score-card').evaluateAll((cards) =>
+    cards.flatMap((card) => {
+      const frame = card.getBoundingClientRect();
+      const parts = [
+        ...card.querySelectorAll(
+          'app-avatar, .name, .info, .tally, .remaining, .slot, .total, .stats',
+        ),
+      ]
+        .map((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const text = range.getBoundingClientRect();
+          const own = element.getBoundingClientRect();
+          // Le prénom se termine par des points de suspension : sa boîte fait foi.
+          const css = element.className || element.tagName;
+          const box = /name|slot|AVATAR/.test(css) ? own : text;
+          return { css, left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+        })
+        .filter((box) => box.right > box.left);
+      const outside = parts
+        .filter(
+          (box) =>
+            box.left < frame.left ||
+            box.right > frame.right ||
+            box.top < frame.top - 1 ||
+            box.bottom > frame.bottom + 1,
+        )
+        .map((box) => `${box.css} hors cadre`);
+      const over = parts.flatMap((a, i) =>
+        parts
+          .slice(i + 1)
+          .filter(
+            (b) =>
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+              // Les interlignes des grands chiffres se touchent sans que rien ne se voie.
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 12,
+          )
+          .map((b) => `${a.css} sur ${b.css}`),
+      );
+      return [...outside, ...over];
+    }),
+  );
+
+for (const players of [['Anna'], ['Anna', 'Marc'], ['Maximilienne-Zoé', 'Marc', 'Léo'], four]) {
+  for (const format of ['rapide', 'sets']) {
+    test(`à ${players.length} joueur(s), partie ${format}, aucun texte des cartes n'est coupé ni recouvert`, async ({
+      page,
+    }) => {
+      if (format === 'sets') await startSets(page, players);
+      else await startGame(page, { players });
+      expect(await cardProblems(page)).toEqual([]);
+      // Volées à trois chiffres, annulées, puis en cours.
+      await throwDarts(page, format === 'sets' ? 'T20 T20 0 0 0 T20 1 T17' : 'T20 T20 T20 T20 T20');
+      expect(await cardProblems(page)).toEqual([]);
+    });
+  }
+}
+
+test('le tableau de chiffres tient à l’écran sans recouvrir le reste', async ({ page }) => {
+  await startGame(page, { players: four });
+  await page.getByRole('button', { name: 'Chiffres' }).click();
+  await page.getByRole('button', { name: 'Triple', exact: true }).click();
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const side = await page.locator('.side').boundingBox();
+  const keys = await page.locator('app-keypad button').all();
+  expect(keys).toHaveLength(25);
+  for (const key of keys) {
+    const box = await key.boundingBox();
+    if (!box || !side) throw new Error('Élément sans boîte');
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    expect(box.x >= side.x + side.width - 1 || box.y >= side.y + side.height - 1).toBe(true);
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+  }
+  // Il remplit toute la hauteur, comme la cible.
+  const last = await keys[24].boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(height - 20);
+  await page.getByRole('button', { name: 'Triple 20' }).click();
+  await expect(page.locator('.slot').first()).toHaveText('T20');
+});
+
+test('l’annonce d’une manche gagnée tient avec un prénom de 16 caractères', async ({ page }) => {
   await startSets(page, ['Maximilienne-Zoé', 'Léo']);
   await throwDarts(page, 'T17 50');
-  const recap = page.getByRole('status');
-  await expect(recap).toContainText('gagne la manche');
-  expect(await recap.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  await expect(page.locator('.news')).toHaveText('Manche gagnée avec 101');
+  expect(await cardProblems(page)).toEqual([]);
 });
 
 for (const { players, format } of [
@@ -132,27 +214,6 @@ for (const { players, format } of [
       expect(size?.width).toBeCloseTo(sizes[0]?.width ?? 0, 0);
       expect(size?.height).toBeCloseTo(sizes[0]?.height ?? 0, 0);
     }
-    // Aucun texte de la carte n'en recouvre un autre ni ne sort du cadre.
-    const problems = await page.locator('app-score-card').evaluateAll((all) =>
-      all.flatMap((card) => {
-        const frame = card.getBoundingClientRect();
-        const boxes = [...card.querySelectorAll('p')].map((p) => {
-          const range = document.createRange();
-          range.selectNodeContents(p);
-          const text = range.getBoundingClientRect();
-          return {
-            css: p.className,
-            right: Math.min(text.right, p.getBoundingClientRect().right),
-            left: text.left,
-            width: text.width,
-          };
-        });
-        return boxes
-          .filter((box) => box.width && (box.right > frame.right || box.left < frame.left))
-          .map((box) => box.css);
-      }),
-    );
-    expect(problems).toEqual([]);
   });
 }
 
