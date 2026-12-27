@@ -124,7 +124,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 4. Commit et push sur une branche `claude/*`, pull request vers `main` avec un scénario de recette
 5. Fusion par l'utilisateur, déploiement, recette sur l'iPad
 
-- Version `0.<itération>.<correctif>` dans `app/package.json`, affichée dans Réglages
+- Version `<majeure>.<évolution>.<correctif>` dans `app/package.json`, affichée dans Réglages
 - À chaque PR : § 11 de la description, et ce fichier si une convention change
 - Commits : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore. Scopes : jeu, cible, joueurs, stats, reglages, db, pwa, ci, docs, maquette
 - Pas de force-push sur `main`, pas de `--no-verify`
