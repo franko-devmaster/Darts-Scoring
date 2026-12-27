@@ -90,7 +90,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - Cartes des joueurs de même taille ; l'actif se distingue par la couleur et un libellé
 - Actions répétées dans une liste : bouton icône (`app-icon`, `.btn-icon`) avec `aria-label`
 - Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
-- Rayons de la cible (`game/board-geometry.ts`, bord à 332) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 128, triple jusqu'à 180, simple jusqu'à 248, double jusqu'à 300
+- Rayons de la cible (`game/board-geometry.ts`, bord à 332) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 140, triple jusqu'à 192, simple jusqu'à 248, double jusqu'à 300
 - Questions qui interrompent : `<dialog>` modal. Action principale toujours visible
 
 ## PWA et iPadOS

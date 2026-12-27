@@ -22,10 +22,9 @@
   --avatar: clamp(40px, 32cqh, 56px);
 
   display: grid;
-  grid-template: 'who who who' auto 'remaining visit stats' minmax(0, 1fr) / auto minmax(
-      0,
-      1fr
-    ) auto;
+  grid-template:
+    'who who who' auto 'remaining visit stats' minmax(0, 1fr) / auto minmax(0, 1fr)
+    auto;
   column-gap: 12px;
   align-items: center;
   height: 100%;
@@ -194,10 +193,9 @@
   .layout {
     --avatar: clamp(60px, 29cqh, 84px);
 
-    grid-template: 'who who' auto 'remaining stats' minmax(0, 1fr) 'visit visit' auto / minmax(
-        0,
-        1fr
-      ) auto;
+    grid-template:
+      'who who' auto 'remaining stats' minmax(0, 1fr) 'visit visit' auto / minmax(0, 1fr)
+      auto;
     padding: 8px 12px;
   }
 

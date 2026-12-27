@@ -8,8 +8,8 @@ export const BOARD_ORDER = [
 export const BOARD_RADII = {
   bull: 34,
   outerBull: 74,
-  tripleInner: 128,
-  tripleOuter: 180,
+  tripleInner: 140,
+  tripleOuter: 192,
   doubleInner: 248,
   doubleOuter: 300,
   edge: 332,

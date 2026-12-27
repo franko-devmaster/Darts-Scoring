@@ -43,7 +43,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 ### E4. Saisie et écran de jeu
 
 - F4.1 Deux saisies au choix, « Cible » ou « Chiffres », à changer à tout moment, même pendant une volée. Le dernier choix est retenu. La cible dessinée a des zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
-- F4.1 bis Le tableau de chiffres présente 1 à 20 en quatre lignes de cinq, puis 25 et 50. Simple, Double ou Triple se choisit avant le chiffre et revient à Simple après chaque fléchette.
+- F4.1 bis Le tableau de chiffres présente 1 à 20 en quatre lignes de cinq, puis 25 et 50. Simple, Double ou Triple se choisit avant le chiffre et revient à Simple après chaque fléchette. Cartes, « Annuler » et « Loupé », multiplicateur, chiffres, puis 25 et 50 forment des zones nettement séparées.
 - F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
 - F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
 - F4.3 Loupé : bouton dédié, ou toucher hors des zones de score.
@@ -173,3 +173,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 0.4.3 | Boutons principaux et secondaires distincts des champs de saisie, rouge réservé à ce qui efface ou annule |
 | 0.5.0 | Cartes des joueurs enrichies, photos, tableau de chiffres, « Annuler » en rouge. Acceptée sur l'iPad |
 | 1.0.0 | Première version stable : contenu de la 0.5.0, sans changement fonctionnel |
+| 1.1.0 | Anneau intérieur des simples élargi ; saisie par chiffres plus aérée, « Annuler » et « Loupé » plus hauts |
