@@ -103,6 +103,22 @@ header {
   }
 }
 
+// Saisie par chiffres : zones plus espacées, « Annuler » et « Loupé » plus hauts.
+.keypad {
+  .keys {
+    margin-top: 12px;
+
+    .btn {
+      min-height: 76px;
+      font-size: 22px;
+    }
+  }
+
+  app-keypad {
+    padding-left: 14px;
+  }
+}
+
 @media (orientation: portrait) {
   main {
     --side-min: 389px;
@@ -118,6 +134,19 @@ header {
 
   app-keypad {
     padding: 4px 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  // Des touches moins hautes laissent la place aux espaces et aux boutons.
+  main.keypad {
+    --side-min: 485px;
+
+    app-keypad {
+      --multiplier: 72px;
+      --row-gap: 10px;
+      --zone-gap: 8px;
+
+      padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+    }
   }
 
   .side {

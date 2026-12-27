@@ -1,7 +1,8 @@
 :host {
   display: grid;
-  grid-template-rows: 76px repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  // Trois zones séparées : multiplicateur, 1 à 20, puis 25 et 50.
+  grid-template-rows: var(--multiplier, 102px) repeat(5, minmax(0, 1fr));
+  gap: var(--row-gap, 22px) 10px;
 }
 
 .line {
@@ -9,6 +10,14 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 10px;
+
+  &:first-child {
+    margin-bottom: var(--zone-gap, 22px);
+  }
+
+  &:last-child {
+    margin-top: var(--zone-gap, 22px);
+  }
 }
 
 .multiplier {

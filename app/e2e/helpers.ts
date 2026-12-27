@@ -50,10 +50,10 @@ export async function zonePosition(page: Page, label: string): Promise<{ x: numb
   if (!box) throw new Error('Cible introuvable');
   const value = Number(label.replace(/[TD]/, ''));
   const radius = label.startsWith('T')
-    ? 154
+    ? 166
     : label.startsWith('D')
       ? 274
-      : ({ 50: 0, 25: 54, 0: 316 }[value] ?? 214);
+      : ({ 50: 0, 25: 54, 0: 316 }[value] ?? 220);
   const point = polar(
     radius,
     Math.max(

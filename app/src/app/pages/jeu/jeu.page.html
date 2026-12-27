@@ -1,4 +1,4 @@
-<main>
+<main [class.keypad]="settings.inputMode() === 'keypad'">
   <div class="side">
     <header>
       @if (store.game(); as game) {

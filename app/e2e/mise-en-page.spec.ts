@@ -185,6 +185,21 @@ test('le tableau de chiffres tient à l’écran sans recouvrir le reste', async
     expect(box.x >= side.x + side.width - 1 || box.y >= side.y + side.height - 1).toBe(true);
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
   }
+  // Les zones se distinguent : l'espace entre elles dépasse celui entre deux touches.
+  const box = async (selector: string) => {
+    const found = await page.locator(selector).boundingBox();
+    if (!found) throw new Error('Élément sans boîte');
+    return found;
+  };
+  const [scores, actions, pad] = [
+    await box('.scores'),
+    await box('.keys'),
+    await box('.line >> nth=0'),
+  ];
+  expect(actions.height).toBeGreaterThanOrEqual(76);
+  expect(actions.y - (scores.y + scores.height)).toBeGreaterThanOrEqual(20);
+  const apart = Math.max(pad.x - (actions.x + actions.width), pad.y - (actions.y + actions.height));
+  expect(apart).toBeGreaterThanOrEqual(20);
   // Il remplit toute la hauteur, comme la cible.
   const last = await keys[24].boundingBox();
   expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(height - 20);
