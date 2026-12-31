@@ -4,7 +4,7 @@ import { summarize } from './summary';
 const d = (m: 1 | 2 | 3, v: number): Dart => ({ m, v });
 
 describe('summarize', () => {
-  it('should count a cancelled volley as three darts and no point', () => {
+  it('should count the darts of a cancelled volley, but not in the average', () => {
     const state = replay({ start: 100, out: 'double', legs: 1, sets: 1 }, 1, [
       d(3, 20),
       d(3, 20), // volée annulée
@@ -17,7 +17,7 @@ describe('summarize', () => {
       sets: 1,
       legs: 1,
       darts: 7,
-      average: 300 / 7,
+      average: 300 / 4,
       bestVisit: 60,
       bestFinish: 40,
     });

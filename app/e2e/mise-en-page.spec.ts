@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { addGuests, begin, option, register, startGame, throwDarts } from './helpers';
+import { addGuests, begin, option, register, restore, startGame, throwDarts } from './helpers';
 
 const open = (path: string) => async (page: Page) => void (await page.goto(path));
 const many = ['Anna', 'Marc', 'Maximilienne-Zoé', 'Bartholomé-Jean', 'Wilhelmina-Rose', 'Léo'];
@@ -23,6 +23,18 @@ const screens: { name: string; prepare: (page: Page) => Promise<void>; shows: st
       await page.goto('statistiques');
     },
     shows: 'Maximilienne-Zoé',
+  },
+  {
+    name: 'Statistiques avancées avec graphique',
+    prepare: async (page) => {
+      const games = many.flatMap((_, i) =>
+        [40, 9, 2].map((daysAgo) => ({ player: i + 1, daysAgo, volleys: [20, 10 + i] })),
+      );
+      await restore(page, many, games);
+      await page.goto('statistiques');
+      await page.getByRole('button', { name: 'Statistiques avancées' }).click();
+    },
+    shows: 'Évolution de la moyenne',
   },
   {
     name: 'Préparation avec joueurs enregistrés',

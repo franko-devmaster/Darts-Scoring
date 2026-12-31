@@ -89,6 +89,42 @@ export async function pressKeys(page: Page, darts: string): Promise<void> {
   }
 }
 
+export interface PlayedGame {
+  player: number;
+  daysAgo: number;
+  /** Points de chaque volée, en une fléchette et deux loupées. */
+  volleys: number[];
+}
+
+/** Remplit l'application par un import, sans jouer les parties. */
+export async function restore(page: Page, names: string[], games: PlayedGame[]): Promise<void> {
+  const backup = {
+    app: 'flechettes',
+    format: 1,
+    exportedAt: new Date().toISOString(),
+    players: names.map((name, i) => ({ id: i + 1, name, createdAt: new Date().toISOString() })),
+    results: games.map(({ player, daysAgo, volleys }) => ({
+      playerId: player,
+      date: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
+      start: 501,
+      out: 'single',
+      solo: false,
+      won: false,
+      sets: 0,
+      legs: [volleys.flatMap((v) => [v, 0, 0].map((value) => ({ m: 1, v: value })))],
+    })),
+    settings: {},
+  };
+  await page.goto('reglages');
+  await page.locator('input[type=file][accept*=json]').setInputFiles({
+    name: 'sauvegarde.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await page.getByRole('button', { name: 'Remplacer', exact: true }).click();
+  await expect(page.getByText('Données restaurées.')).toBeVisible();
+}
+
 export const activeCard = (page: Page) => page.locator('app-score-card[aria-current=true]');
 export const card = (page: Page, player: string) =>
   page.locator('app-score-card').filter({ hasText: player });

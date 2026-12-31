@@ -23,6 +23,8 @@ test('seuls les joueurs enregistrés ont des statistiques', async ({ page }) => 
   await expect(stat(page, 'Parties jouées')).toHaveText(['1', '1']);
   await expect(stat(page, 'Parties gagnées')).toHaveText(['1', '0']);
   await expect(stat(page, 'Moyenne par volée')).toHaveText(['75,8', '60,0']);
+  await expect(stat(page, 'Réussite à la finition')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Statistiques avancées' }).click();
   await expect(stat(page, 'Réussite à la finition')).toHaveText(['50,0 %', '-']);
   await expect(stat(page, 'Meilleure finition')).toHaveText(['40 (101 double)', '-']);
 
@@ -67,6 +69,7 @@ test('une partie abandonnée ne compte pas, une revanche compte la partie finie'
   await page.getByRole('button', { name: 'Abandonner' }).click();
   await page.getByRole('link', { name: 'Statistiques' }).click();
   await expect(stat(page, 'Parties jouées')).toHaveText(['1']);
+  await page.getByRole('button', { name: 'Statistiques avancées' }).click();
   await expect(stat(page, 'Volées à 180')).toHaveText(['1']);
 });
 

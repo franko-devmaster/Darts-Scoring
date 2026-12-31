@@ -43,6 +43,7 @@ describe('playerStats', () => {
     expect(playerStats([])).toMatchObject({
       games: 0,
       average: null,
+      bestVisit: null,
       triple20: null,
       checkoutRate: null,
       bestFinishes: [],
@@ -71,9 +72,12 @@ describe('playerStats', () => {
     });
   });
 
-  it('should count a cancelled volley as three darts and no point', () => {
+  it('should leave the cancelled volleys out of the averages, not out of the leg length', () => {
     // 60, puis volée annulée en deux fléchettes, puis 41.
-    expect(playerStats([solo('20 20 20 1 50 1 D20')]).average).toBeCloseTo((3 * 101) / 8);
+    const stats = playerStats([solo('20 20 20 1 50 1 D20')]);
+    expect(stats.average).toBeCloseTo((3 * 101) / 5);
+    expect(stats.firstNineAverage).toBeCloseTo((3 * 101) / 5);
+    expect(stats.shortestLegs[0].value).toBe(8);
   });
 
   it('should limit the first nine darts to three volleys of each leg', () => {
@@ -90,7 +94,7 @@ describe('playerStats', () => {
 
   it('should count a 180 as a 100 and a 140 too', () => {
     const stats = playerStats([solo('T20 T20 T20 T20 T20 0 T20 T19 D12', { start: 501 - 60 })]);
-    expect(stats).toMatchObject({ visits100: 3, visits140: 2, visits180: 1 });
+    expect(stats).toMatchObject({ visits100: 3, visits140: 2, visits180: 1, bestVisit: 180 });
   });
 
   it('should measure the finish on darts thrown at a one-dart finish', () => {
