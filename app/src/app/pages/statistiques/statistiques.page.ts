@@ -1,12 +1,31 @@
 import { formatNumber } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, LOCALE_ID } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  LOCALE_ID,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ChoiceComponent, ChoiceOption } from '../../components/choice/choice.component';
+import {
+  TrendChartComponent,
+  TrendSeries,
+} from '../../components/trend-chart/trend-chart.component';
 import { StatsDatastore } from '../../datastore/stats.datastore';
 import { FormatBest, PlayerStats } from '../../game/stats';
+import { Period } from '../../game/trend';
+
+/** Une ligne rend une ou plusieurs valeurs, une par format pour les records. */
+interface Row {
+  label: string;
+  values: (stats: PlayerStats) => string[];
+}
 
 @Component({
   selector: 'app-statistiques',
-  imports: [RouterLink],
+  imports: [ChoiceComponent, RouterLink, TrendChartComponent],
   templateUrl: './statistiques.page.html',
   styleUrl: './statistiques.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,13 +34,35 @@ export class StatistiquesPage {
   protected readonly store = inject(StatsDatastore);
   private readonly locale = inject(LOCALE_ID);
 
-  /** Chaque ligne rend une ou plusieurs valeurs, une par format pour les records. */
-  protected readonly rows: { label: string; values: (stats: PlayerStats) => string[] }[] = [
+  protected readonly periods: readonly ChoiceOption<Period>[] = [
+    { value: 'week', label: '7 jours' },
+    { value: 'month', label: '1 mois' },
+    { value: 'quarter', label: '3 mois' },
+    { value: 'year', label: '1 an' },
+    { value: 'all', label: 'Tout' },
+  ];
+  protected readonly advanced = signal(false);
+  protected readonly rows = computed(() =>
+    this.advanced() ? [...this.simpleRows, ...this.advancedRows] : this.simpleRows,
+  );
+  /** Seuls les joueurs qui ont joué pendant la période ont une ligne. */
+  protected readonly series = computed<TrendSeries[]>(() =>
+    this.store
+      .stats()
+      .map(({ name, trend }, rank) => ({ name, rank, points: trend }))
+      .filter(({ points }) => points.length),
+  );
+
+  private readonly simpleRows: Row[] = [
     { label: 'Parties jouées', values: (stats) => [`${stats.games}`] },
     { label: 'Parties gagnées', values: (stats) => [`${stats.gamesWon}`] },
-    { label: 'Sets gagnés', values: (stats) => [`${stats.setsWon}`] },
     { label: 'Manches gagnées', values: (stats) => [`${stats.legsWon}`] },
     { label: 'Moyenne par volée', values: (stats) => [this.decimal(stats.average)] },
+    { label: 'Meilleure volée', values: (stats) => [`${stats.bestVisit ?? '-'}`] },
+  ];
+
+  private readonly advancedRows: Row[] = [
+    { label: 'Sets gagnés', values: (stats) => [`${stats.setsWon}`] },
     {
       label: 'Moyenne, 9 premières fléchettes',
       values: (stats) => [this.decimal(stats.firstNineAverage)],
@@ -46,6 +87,7 @@ export class StatistiquesPage {
   ];
 
   constructor() {
+    this.store.period.set('quarter');
     void this.store.load();
   }
 

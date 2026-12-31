@@ -1,0 +1,47 @@
+<h2>Évolution de la moyenne par volée</h2>
+<div class="legend">
+  <span class="date">{{ selected() | date: 'd MMMM y' }}</span>
+  @for (line of lines(); track $index) {
+    <span class="item">
+      <svg class="key" viewBox="0 0 24 4" aria-hidden="true">
+        <path d="M1 2H23" [style.stroke]="line.color" [style.stroke-dasharray]="line.dash" />
+      </svg>
+      {{ line.name }}
+      <b>{{ line.value === null ? '-' : (line.value | number: '1.1-1') }}</b>
+    </span>
+  }
+</div>
+<div class="frame">
+  @for (tick of ticks(); track tick.value) {
+    <span class="tick" [style.top.%]="tick.y">{{ tick.value }}</span>
+  }
+  <div class="hit" (pointerdown)="pick($event)" (pointermove)="pick($event)">
+    <svg
+      class="plot"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Moyenne par volée de chaque joueur, par jour de jeu"
+    >
+      @for (tick of ticks(); track tick.value) {
+        <path class="grid" [attr.d]="'M0 ' + tick.y + 'H100'" />
+      }
+      <path class="cursor" [attr.d]="'M' + selectedX() + ' 0V100'" />
+      @for (line of lines(); track $index) {
+        <path
+          class="line"
+          [attr.d]="line.path"
+          [style.stroke]="line.color"
+          [style.stroke-dasharray]="line.dash"
+        />
+        <path class="dots" [attr.d]="line.dots" [style.stroke]="line.color" />
+      }
+    </svg>
+  </div>
+</div>
+<div class="dates">
+  <span>{{ days()[0] | date: 'd MMM' }}</span>
+  @if (days().length > 1) {
+    <span>{{ days().at(-1) | date: 'd MMM' }}</span>
+  }
+</div>

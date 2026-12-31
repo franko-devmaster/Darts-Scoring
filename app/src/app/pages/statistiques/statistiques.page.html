@@ -10,6 +10,14 @@
   @if (store.stats().length) {
     @if (store.empty()) {
       <p class="soft">Terminez une partie pour remplir ce tableau.</p>
+    } @else {
+      <app-choice label="Période" [options]="periods" [(value)]="store.period" />
+      @if (store.periodEmpty()) {
+        <p class="soft">Aucune partie terminée sur cette période.</p>
+      }
+    }
+    @if (series().length) {
+      <app-trend-chart [series]="series()" />
     }
     <div class="scroll">
       <table>
@@ -22,7 +30,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of rows; track row.label) {
+          @for (row of rows(); track row.label) {
             <tr>
               <th scope="row">{{ row.label }}</th>
               @for (player of store.stats(); track player.id) {
@@ -37,9 +45,14 @@
         </tbody>
       </table>
     </div>
+    <div class="row">
+      <button class="btn" [attr.aria-expanded]="advanced()" (click)="advanced.set(!advanced())">
+        {{ advanced() ? 'Masquer les statistiques avancées' : 'Statistiques avancées' }}
+      </button>
+    </div>
     <p class="soft">
-      Calculées sur les parties terminées, d’après les zones touchées. Une partie jouée seul compte
-      comme jouée, jamais comme gagnée.
+      Calculées sur les parties terminées, d’après les zones touchées. Une volée annulée n’entre pas
+      dans les moyennes. Une partie jouée seul compte comme jouée, jamais comme gagnée.
     </p>
   } @else {
     <p>Aucun joueur enregistré. Ajoutez-en un dans les réglages.</p>

@@ -41,6 +41,7 @@ docs/
 ## Règles propres au jeu
 
 - La liste des fléchettes est la **seule source** d'une partie. Tout le reste vient de `replay()`. Ne jamais stocker ni corriger un score dérivé
+- Une volée annulée n'entre dans aucune moyenne ; elle compte toujours 3 fléchettes dans la longueur d'une manche
 - Annuler retire la dernière fléchette, sans cas particulier
 - `game/` n'importe ni Angular ni Dexie
 - Règle modifiée : le test d'abord, puis § 3 de la description
@@ -81,6 +82,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-active` | `#2a6f9e` | Carte du joueur actif, jamais un bouton |
 | `--color-undo` | `#51606b` | « Annuler » pendant la partie |
 | `--color-pause` | `#a9d3ee` | « Mettre en pause » |
+| `--color-series-1` à `-4` | `#4a9ae0` `#d9822b` `#c06bd0` `#a99a1c` | Lignes du graphique des statistiques, distinctes aussi pour un daltonien. Au-delà de quatre joueurs, le trait change |
 | `--color-board-green` | `#1f8a55` | Cible |
 | `--color-board-black` | `#17191a` | Cible |
 | `--color-board-cream` | `#efe3c4` | Cible |
@@ -134,6 +136,7 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 - `npm run icons` régénère icônes et écrans de lancement
 - `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
 - `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible, `pressKeys()` le tableau de chiffres
+- `restore(page, noms, parties)` de `e2e/helpers.ts` remplit les statistiques par un import, sans jouer
 - `src/test-setup.ts` charge `fake-indexeddb` pour tous les tests unitaires
 - `saved(page)` avant tout `goto` ou `reload` qui suit une écriture, `toHaveCount` avant de mesurer une liste : sinon le test échoue une fois sur plusieurs
 - Tout nouvel écran s'ajoute à `e2e/mise-en-page.spec.ts`

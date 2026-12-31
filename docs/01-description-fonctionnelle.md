@@ -66,14 +66,19 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 | Statistique | Définition |
 |---|---|
 | Parties jouées et gagnées, sets et manches gagnés | Une partie à un joueur compte comme jouée, sans victoire, set ni manche |
-| Moyenne par volée | Points / fléchettes x 3 ; une volée annulée vaut 0 point pour 3 fléchettes |
-| Moyenne des 9 premières fléchettes | Trois premières volées de chaque manche |
+| Moyenne par volée | Points / fléchettes x 3, sans les volées annulées. Même calcul pendant la partie et à la fin |
+| Meilleure volée | Plus haut total d'une volée non annulée |
+| Moyenne des 9 premières fléchettes | Trois premières volées de chaque manche, sans les volées annulées |
 | Parts de triple 20, double 20, doubles, triples, loupées | Sur les fléchettes réellement lancées ; le 50 est un double |
 | Volées à 100+, 140+, 180 | Cumulatives : un 180 compte aussi dans 100+ et 140+ |
 | Meilleure finition, manche la plus courte | Par score de départ et type de sortie ; une volée annulée compte 3 fléchettes |
 | Réussite à la finition | Sortie double : doubles gagnants / fléchettes lancées avec un reste finissable en une fléchette (pair de 2 à 40, ou 50) |
 
 Ces statistiques portent sur les zones touchées, pas sur la zone visée.
+
+- F6.1 Période : 7 jours, 1 mois, 3 mois (par défaut), 1 an, tout. Elle s'applique au graphique et au tableau.
+- F6.2 Affichées d'abord : parties jouées et gagnées, manches gagnées, moyenne par volée, meilleure volée. Le reste s'ajoute avec « Statistiques avancées ».
+- F6.3 Graphique : moyenne par volée de chaque jour de jeu, une ligne par joueur. Toucher un jour affiche ses valeurs dans la légende.
 
 ### E7. Données
 
@@ -175,3 +180,4 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 1.0.0 | Première version stable : contenu de la 0.5.0, sans changement fonctionnel |
 | 1.1.0 | Anneau intérieur des simples élargi ; saisie par chiffres plus aérée, « Annuler » et « Loupé » plus hauts |
 | 1.2.0 | Écran de jeu dégagé de la barre d'état, panneau des scores plus étroit, type de jeu en grand, « Loupé » en rouge et « Annuler » en gris |
+| 1.3.0 | Moyennes sans les volées annulées ; statistiques par période, graphique d'évolution, statistiques avancées sur demande |

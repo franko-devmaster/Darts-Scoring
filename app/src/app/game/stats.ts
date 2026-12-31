@@ -16,6 +16,7 @@ export interface PlayerStats {
   gamesWon: number;
   setsWon: number;
   legsWon: number;
+  /** Les volées annulées n'entrent pas dans les moyennes. */
   average: number | null;
   firstNineAverage: number | null;
   /** Parts des fléchettes lancées, de 0 à 1. */
@@ -24,6 +25,7 @@ export interface PlayerStats {
   doubles: number | null;
   triples: number | null;
   missed: number | null;
+  bestVisit: number | null;
   visits100: number;
   visits140: number;
   visits180: number;
@@ -91,7 +93,7 @@ export function playerStats(results: readonly PlayerResult[]): PlayerStats {
       leg.visits.forEach((visit, index) => {
         thrown.push(...visit.darts);
         scores.push(visit.score);
-        for (const total of index < 3 ? [all, firstNine] : [all]) {
+        for (const total of visit.bust ? [] : index < 3 ? [all, firstNine] : [all]) {
           total.points += visit.score;
           total.used += visit.used;
         }
@@ -126,6 +128,7 @@ export function playerStats(results: readonly PlayerResult[]): PlayerStats {
     doubles: share(isDouble),
     triples: share((dart) => dart.m === 3),
     missed: share((dart) => dart.v === 0),
+    bestVisit: scores.length ? Math.max(...scores) : null,
     visits100: atLeast(100),
     visits140: atLeast(140),
     visits180: atLeast(180),
