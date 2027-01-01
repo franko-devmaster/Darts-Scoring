@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { BackupDatastore } from '../../datastore/backup.datastore';
 import { GameDatastore } from '../../datastore/game.datastore';
+import { SyncDatastore } from '../../datastore/sync.datastore';
 import { Backup, parseBackup } from '../../db/backup-format';
 import { Merge } from '../../db/merge';
 import { DialogComponent } from '../dialog/dialog.component';
@@ -15,6 +16,7 @@ const EXPORTED = {
 const RESTORED = {
   done: 'Données restaurées.',
   playing: 'Terminez ou abandonnez d’abord la partie en cours.',
+  synced: 'Désactivez d’abord la synchronisation.',
   failed: 'Import impossible. Vos données n’ont pas changé.',
 };
 
@@ -55,7 +57,9 @@ const additions = ({ addedPlayers, addedResults }: Merge) =>
     <p role="status" data-testid="sauvegarde">{{ message() }}</p>
     <app-dialog #confirm [question]="question()">
       <button class="btn btn-wide btn-main" (click)="merge()">Fusionner</button>
-      <button class="btn btn-wide btn-danger" (click)="restore()">Remplacer</button>
+      @if (!sync.enabled()) {
+        <button class="btn btn-wide btn-danger" (click)="restore()">Remplacer</button>
+      }
       <button class="btn btn-wide btn-plain">Annuler</button>
     </app-dialog>
   `,
@@ -64,6 +68,7 @@ const additions = ({ addedPlayers, addedResults }: Merge) =>
 })
 export class BackupFormComponent {
   protected readonly store = inject(BackupDatastore);
+  protected readonly sync = inject(SyncDatastore);
   private readonly game = inject(GameDatastore);
   private readonly date = new DatePipe('fr-CH');
   private readonly backup = signal<Backup | null>(null);
@@ -83,7 +88,9 @@ export class BackupFormComponent {
       ...(changes.removed.length
         ? [`Fusionner supprime aussi, comme sur l’autre appareil : ${changes.removed.join(', ')}.`]
         : []),
-      'Remplacer efface d’abord les données de cet appareil.',
+      this.sync.enabled()
+        ? 'Pour tout remplacer, désactivez d’abord la synchronisation.'
+        : 'Remplacer efface d’abord les données de cet appareil.',
     ].join(' ');
   });
 

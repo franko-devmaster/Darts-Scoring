@@ -14,6 +14,7 @@ import { routes } from './app.routes';
 import { GameDatastore } from './datastore/game.datastore';
 import { PlayerDatastore } from './datastore/player.datastore';
 import { SettingsDatastore } from './datastore/settings.datastore';
+import { SyncDatastore } from './datastore/sync.datastore';
 
 registerLocaleData(localeFrCh);
 
@@ -28,6 +29,7 @@ export const appConfig: ApplicationConfig = {
         inject(GameDatastore).load(),
         inject(PlayerDatastore).load(),
         inject(SettingsDatastore).load(),
+        inject(SyncDatastore).load(),
       ]);
     }),
     provideRouter(

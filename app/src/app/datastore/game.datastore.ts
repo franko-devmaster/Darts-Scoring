@@ -9,11 +9,14 @@ export class GameDatastore {
   private readonly repository = inject(CurrentGameRepository);
   private readonly _game = signal<CurrentGame | null>(null);
   private readonly _saveFailed = signal(false);
+  private readonly _archived = signal(0);
   private saving: Promise<void> = Promise.resolve();
   /** Résultats dont l'écriture a échoué, repris avec la suivante. */
   private unsaved: Result[] = [];
 
   readonly game = this._game.asReadonly();
+  /** Nombre d'archivages réussis depuis le lancement. */
+  readonly archived = this._archived.asReadonly();
   /** Vrai si la dernière écriture a échoué : la partie continue, mais ne survivrait pas à une fermeture. */
   readonly saveFailed = this._saveFailed.asReadonly();
   readonly state = computed(() => {
@@ -88,6 +91,7 @@ export class GameDatastore {
       try {
         await this.repository.save(game, batch);
         this.unsaved = [];
+        if (batch.length) this._archived.update((count) => count + 1);
         this._saveFailed.set(false);
       } catch {
         this.unsaved = batch;

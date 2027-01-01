@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Backup, BACKUP_FORMAT } from './backup-format';
 import { FlechettesDb } from './flechettes-db';
-import { merge, Merge } from './merge';
+import { Dataset, merge, Merge } from './merge';
 import { SettingsRepository } from './settings.repository';
+import { sameContent } from './shared-file';
 
 @Injectable({ providedIn: 'root' })
 export class BackupRepository {
@@ -48,11 +49,32 @@ export class BackupRepository {
     const { players, results, settings } = this.db;
     return this.db.transaction('rw', players, results, settings, async () => {
       const merged = await this.preview(backup);
-      await Promise.all([players.clear(), results.clear()]);
-      await players.bulkAdd(merged.players);
-      await results.bulkAdd(merged.results);
-      await this.settings.saveDeletedPlayers(merged.deletedPlayers);
+      await this.store(merged);
       return merged;
     });
+  }
+
+  /**
+   * Fusion demandée par la synchronisation. N'écrit que s'il y a du nouveau, et rien si un joueur
+   * de `playing` perdait son numéro. Vrai si les données ont changé.
+   */
+  async receive(shared: Dataset, playing: number[]): Promise<boolean> {
+    const { players, results, settings } = this.db;
+    return this.db.transaction('rw', players, results, settings, async () => {
+      const local = await this.read();
+      const merged = merge(local, shared);
+      const kept = new Set(merged.players.map(({ id }) => id));
+      if (sameContent(local, merged) || !playing.every((id) => kept.has(id))) return false;
+      await this.store(merged);
+      return true;
+    });
+  }
+
+  private async store(merged: Merge): Promise<void> {
+    const { players, results } = this.db;
+    await Promise.all([players.clear(), results.clear()]);
+    await players.bulkAdd(merged.players);
+    await results.bulkAdd(merged.results);
+    await this.settings.saveDeletedPlayers(merged.deletedPlayers);
   }
 }
