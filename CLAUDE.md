@@ -8,6 +8,7 @@ Documents de référence :
 
 - `docs/01-description-fonctionnelle.md` : périmètre, règles, modèle de données, itérations
 - `docs/maquette/index.html` : maquette cliquable. Référence pour les écrans et le comportement ; son code n'est pas à recopier tel quel
+- `docs/maquette/iphone.html` : maquette cliquable de la version iPhone et de la synchronisation, à valider
 - `docs/retour-experience-macave.md` : pièges et parades d'un projet antérieur
 
 ## Stack
