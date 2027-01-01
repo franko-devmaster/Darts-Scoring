@@ -1,4 +1,5 @@
 @use 'tokens';
+@use 'phone' as *;
 
 * {
   box-sizing: border-box;
@@ -206,4 +207,32 @@ p {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@include phone {
+  .page {
+    gap: 18px;
+    padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .row .btn:not(.btn-icon) {
+    padding-inline: 12px;
+  }
+
+  // Un groupe de choix tient sur une ligne.
+  app-choice .row {
+    gap: 5px;
+
+    .btn:not(.btn-icon) {
+      min-width: 44px;
+      padding-inline: 8px;
+    }
+  }
+
+  // Le champ prend la place que laissent les boutons voisins.
+  .row .field {
+    flex: 1 1 120px;
+    width: auto;
+  }
 }

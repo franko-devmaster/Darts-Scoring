@@ -1,4 +1,4 @@
-<main [class.keypad]="settings.inputMode() === 'keypad'">
+<main>
   <div class="side">
     <header>
       @if (store.game(); as game) {
@@ -13,28 +13,16 @@
           }
         </p>
       }
-      <div class="modes" role="group" aria-label="Saisie">
-        @for (mode of modes; track mode.value) {
-          <button
-            class="btn"
-            [class.btn-on]="settings.inputMode() === mode.value"
-            [attr.aria-pressed]="settings.inputMode() === mode.value"
-            (click)="settings.setInputMode(mode.value)"
-          >
-            {{ mode.label }}
-          </button>
-        }
-      </div>
       <button class="btn" (click)="quit.open()">Quitter</button>
     </header>
 
     <div class="scores">
       @for (card of cards(); track $index) {
-        <app-score-card [card]="card" />
+        <app-score-card [card]="card" [class.active]="card.active" [style.--wait]="card.wait" />
       }
     </div>
 
-    <p class="visually-hidden" role="status">{{ recap() }}</p>
+    <p class="recap visually-hidden" role="status">{{ recap() }}</p>
     @if (store.saveFailed()) {
       <p class="alert" role="alert">Sauvegarde impossible : ne fermez pas l’application.</p>
     }
@@ -48,16 +36,7 @@
     </div>
   </div>
 
-  @if (settings.inputMode() === 'keypad') {
-    <app-keypad (thrown)="throwDart($event)" />
-  } @else {
-    <app-board
-      [interactive]="true"
-      [marks]="volley()"
-      (aimed)="aimed.set($event)"
-      (thrown)="throwDart($event)"
-    />
-  }
+  <app-keypad (thrown)="throwDart($event)" />
 
   <app-dialog
     #quit

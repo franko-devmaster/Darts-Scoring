@@ -11,9 +11,6 @@ export interface Player {
   photo?: string;
 }
 
-/** Saisie des fléchettes : sur la cible ou sur le tableau de chiffres. */
-export type InputMode = 'board' | 'keypad';
-
 export interface GamePlayer {
   /** Absent pour un invité. */
   id?: number;

@@ -1,9 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { GameConfig } from '../game/replay';
-import { FlechettesDb, InputMode } from './flechettes-db';
+import { FlechettesDb } from './flechettes-db';
 
 const SETS_DEFAULTS = 'setsDefaults';
-const INPUT_MODE = 'inputMode';
 const LAST_EXPORT = 'lastExport';
 
 @Injectable({ providedIn: 'root' })
@@ -16,14 +15,6 @@ export class SettingsRepository {
 
   async saveSetsDefaults(config: GameConfig): Promise<void> {
     await this.db.settings.put(config, SETS_DEFAULTS);
-  }
-
-  async loadInputMode(): Promise<InputMode | undefined> {
-    return (await this.db.settings.get(INPUT_MODE)) as InputMode | undefined;
-  }
-
-  async saveInputMode(mode: InputMode): Promise<void> {
-    await this.db.settings.put(mode, INPUT_MODE);
   }
 
   async loadLastExport(): Promise<string | undefined> {

@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { activeCard, addGuests, begin, option, register, startGame, throwDarts } from './helpers';
+import { activeCard, addGuests, begin, option, register, throwDarts } from './helpers';
 
 const stat = (page: Page, label: string) =>
   page.getByRole('row', { name: new RegExp(`^${label}`) }).getByRole('cell');
@@ -97,22 +97,4 @@ test('un joueur se renomme et se supprime après confirmation', async ({ page })
   await page.reload();
   await expect(page.getByLabel('Prénom de Marco')).toBeVisible();
   await expect(page.getByLabel('Prénom de Anna')).toHaveCount(0);
-});
-
-test('la fléchette gagnante ne clique pas sur l’écran de fin', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.addEventListener(
-      'click',
-      () => document.documentElement.setAttribute('data-clicked', ''),
-      true,
-    );
-  });
-  await startGame(page, { start: 301 });
-  await throwDarts(page, 'T20 T20 T20 0 0 0 T20 T11');
-  await page.evaluate(() => document.documentElement.removeAttribute('data-clicked'));
-  await throwDarts(page, 'D14');
-  await expect(page.getByRole('heading', { name: 'Anna gagne la partie' })).toBeVisible();
-  // Le navigateur envoie le clic juste après le toucher : on lui laisse le temps d'arriver.
-  await page.waitForTimeout(200);
-  await expect(page.locator('html')).not.toHaveAttribute('data-clicked');
 });

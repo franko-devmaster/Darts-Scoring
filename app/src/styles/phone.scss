@@ -1,0 +1,6 @@
+// Téléphone, tenu droit ou couché. Un iPad ne descend jamais sous ces tailles.
+@mixin phone {
+  @media (max-width: 500px), (max-height: 500px) {
+    @content;
+  }
+}

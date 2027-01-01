@@ -1,5 +1,4 @@
 import { expect, Page } from '@playwright/test';
-import { BOARD_ORDER, BOARD_RADII, polar, SECTOR_ANGLE } from '../src/app/game/board-geometry';
 
 export interface GameOptions {
   start?: 501 | 301;
@@ -44,40 +43,8 @@ export async function startGame(
   await begin(page);
 }
 
-/** Position à l'écran d'une zone : « T20 », « D16 », « 5 », « 25 », « 50 » ou « 0 » (bord noir). */
-export async function zonePosition(page: Page, label: string): Promise<{ x: number; y: number }> {
-  const box = await page.getByRole('img', { name: 'Cible de fléchettes' }).boundingBox();
-  if (!box) throw new Error('Cible introuvable');
-  const value = Number(label.replace(/[TD]/, ''));
-  const radius = label.startsWith('T')
-    ? 166
-    : label.startsWith('D')
-      ? 274
-      : ({ 50: 0, 25: 54, 0: 316 }[value] ?? 220);
-  const point = polar(
-    radius,
-    Math.max(
-      0,
-      BOARD_ORDER.findIndex((n) => n === value),
-    ) * SECTOR_ANGLE,
-  );
-  const scale = box.width / (2 * BOARD_RADII.edge);
-  return {
-    x: box.x + box.width / 2 + point.x * scale,
-    y: box.y + box.height / 2 + point.y * scale,
-  };
-}
-
-/** Touche la cible pour chaque fléchette : `throwDarts(page, 'T20 5 D16')`. */
+/** Touche le tableau de chiffres : `throwDarts(page, 'T20 5 D16')`. « 0 » passe par « Loupé ». */
 export async function throwDarts(page: Page, darts: string): Promise<void> {
-  for (const dart of darts.split(' ')) {
-    const { x, y } = await zonePosition(page, dart);
-    await page.touchscreen.tap(x, y);
-  }
-}
-
-/** Le tableau de chiffres : `pressKeys(page, 'T20 5 50')`. « 0 » passe par « Loupé ». */
-export async function pressKeys(page: Page, darts: string): Promise<void> {
   const pad = page.locator('app-keypad');
   for (const dart of darts.split(' ')) {
     const name = { T: 'Triple', D: 'Double' }[dart[0]];

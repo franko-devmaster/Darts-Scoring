@@ -1,18 +1,17 @@
-// La cible prend toute la hauteur en paysage, toute la largeur en portrait.
-// Le reste se partage ce qui est laissé libre.
+@use '../../../styles/phone' as *;
+
+// Les scores d'un côté, le tableau de chiffres de l'autre.
 main {
-  --side-min: 300px;
   --top: env(safe-area-inset-top, 0px);
   // iPadOS floute le contenu juste sous la barre d'état : les boutons du haut s'en écartent.
   --clear-top: 18px;
   // Au ras de l'indicateur d'accueil, sans le toucher.
   --clear-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 6px));
   --screen: 100vh;
-  --board: min(calc(var(--screen) - var(--top)), calc(100vw - var(--side-min)));
 
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr) var(--board);
+  grid-template-columns: 366px minmax(0, 1fr);
   height: var(--screen);
   padding-top: var(--top);
   overflow: hidden;
@@ -22,13 +21,6 @@ main {
   }
 }
 
-app-board {
-  align-self: center;
-  width: var(--board);
-  height: var(--board);
-}
-
-// Le tableau de chiffres prend exactement la place de la cible.
 app-keypad {
   padding: var(--clear-top) max(12px, env(safe-area-inset-right)) var(--clear-bottom) 14px;
 }
@@ -46,48 +38,31 @@ header {
   gap: 8px;
   align-items: center;
   color: var(--color-soft);
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.1;
 
+  // En partie en sets, tout tient sur une ligne.
   p {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
     margin-right: auto;
   }
 
   .btn {
-    padding: 0 11px;
+    padding: 0 14px;
     font-size: 16px;
   }
 }
 
 // Le type de jeu, lisible de loin.
 .format {
-  display: block;
   color: var(--color-cream);
-  font: 600 23px/1.1 var(--font-title);
+  font: 600 28px/1.1 var(--font-title);
   white-space: nowrap;
 
   b {
-    font-size: 32px;
-  }
-}
-
-// Deux moitiés d'un même sélecteur.
-.modes {
-  display: flex;
-  flex: none;
-
-  .btn:first-child {
-    border-right: 0;
-    border-radius: var(--radius) 0 0 var(--radius);
-  }
-
-  .btn:last-child {
-    border-left: 0;
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
-  .btn-on {
-    border-color: var(--color-button);
+    font-size: 38px;
   }
 }
 
@@ -111,83 +86,177 @@ header {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  margin-top: 12px;
 
   .btn {
     gap: 10px;
-    min-height: 60px;
-    font-size: 20px;
+    min-height: 76px;
+    font-size: 22px;
   }
-}
-
-// Saisie par chiffres : zones plus espacées, « Annuler » et « Loupé » plus hauts.
-.keypad {
-  .keys {
-    margin-top: 12px;
-
-    .btn {
-      min-height: 76px;
-      font-size: 22px;
-    }
-  }
-}
-
-// Un panneau plus étroit laisse plus de largeur aux touches.
-main.keypad {
-  grid-template-columns: 366px minmax(0, 1fr);
 }
 
 @media (orientation: portrait) {
   main {
-    --side-min: 389px;
-    --board: min(100vw, calc(var(--screen) - var(--top) - var(--side-min)));
-
-    grid-template-rows: minmax(0, 1fr) var(--board);
+    grid-template-rows: minmax(0, 1fr) min(100vw, calc(var(--screen) - var(--top) - 485px));
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  app-board {
-    justify-self: center;
-  }
-
-  app-keypad {
-    padding: 12px 12px var(--clear-bottom);
   }
 
   // Des touches moins hautes laissent la place aux espaces et aux boutons.
-  main.keypad {
-    --side-min: 485px;
+  app-keypad {
+    --multiplier: 72px;
+    --row-gap: 10px;
+    --zone-gap: 8px;
 
-    grid-template-columns: minmax(0, 1fr);
-
-    app-keypad {
-      --multiplier: 72px;
-      --row-gap: 10px;
-      --zone-gap: 8px;
-    }
+    padding: 12px 12px var(--clear-bottom);
   }
 
   .side {
     padding: var(--clear-top) 12px 8px;
   }
 
+  // Deux cartes par ligne ; un joueur seul garde toute la largeur.
+  .scores:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// Téléphone : le joueur actif en grand, les autres en tuiles dans l'ordre de passage.
+@include phone {
+  main {
+    // Juste sous l'îlot de la caméra.
+    --clear-top: 2px;
+  }
+
+  header {
+    font-size: 15px;
+  }
+
   .format {
-    font-size: 28px;
+    font-size: 21px;
 
     b {
-      font-size: 38px;
+      font-size: 28px;
     }
   }
 
-  // En partie en sets, tout tient sur une ligne.
-  header p {
-    display: flex;
-    gap: 14px;
-    align-items: baseline;
-    font-size: 18px;
+  .scores,
+  .scores:has(> :nth-child(2)) {
+    flex: none;
+    grid-template-columns: none;
+    grid-auto-rows: auto;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 7px;
   }
 
-  // Deux cartes par ligne ; un joueur seul garde toute la largeur.
-  .scores:has(:nth-child(2)) {
-    grid-template-columns: 1fr 1fr;
+  app-score-card {
+    grid-row: 2;
+    order: var(--wait);
+
+    &.active {
+      grid-row: 1;
+      grid-column: 1 / -1;
+    }
+  }
+
+  // Une colonne par tuile : la carte active les couvre toutes.
+  .scores:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scores:has(> :nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  // La dernière volée, que les tuiles ne montrent pas en entier.
+  .recap {
+    position: static;
+    width: auto;
+    height: 18px;
+    color: var(--color-soft);
+    font-size: 14px;
+    line-height: 18px;
+    clip-path: none;
+    text-overflow: ellipsis;
+  }
+
+  app-keypad {
+    --multiplier: 48px;
+    --row-gap: 7px;
+    --zone-gap: 3px;
+  }
+
+  .keys {
+    margin-top: 0;
+
+    .btn {
+      min-height: 54px;
+      font-size: 18px;
+    }
+  }
+}
+
+// Petit écran ou téléphone couché : la place va aux touches, la volée reste lue par VoiceOver.
+@media (max-width: 500px) and (max-height: 700px), (max-height: 500px) {
+  .recap {
+    display: none;
+  }
+
+  header .btn {
+    min-height: 44px;
+  }
+
+  .keys .btn {
+    min-height: 48px;
+  }
+
+  app-keypad {
+    --multiplier: 42px;
+    --row-gap: 6px;
+  }
+}
+
+// Téléphone droit : tout sur une colonne, « Annuler » et « Loupé » sous le pouce.
+@media (max-width: 500px) and (orientation: portrait) {
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    // En dessous, les touches deviendraient trop petites : la page défile.
+    height: max(var(--screen), 560px);
+    padding: calc(var(--top) + var(--clear-top)) 12px var(--clear-bottom);
+  }
+
+  .side {
+    display: contents;
+  }
+
+  app-keypad {
+    flex: 1;
+    order: 1;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .keys {
+    order: 2;
+    margin-top: 3px;
+  }
+}
+
+// Téléphone couché.
+@media (max-height: 500px) and (orientation: landscape) {
+  main {
+    --clear-top: 8px;
+
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - 12px));
+  }
+
+  .side {
+    gap: 6px;
+  }
+
+  .keys {
+    margin-top: auto;
   }
 }

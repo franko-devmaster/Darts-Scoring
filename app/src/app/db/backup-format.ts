@@ -1,5 +1,5 @@
 import { Dart, GameConfig } from '../game/replay';
-import { InputMode, Player, Result } from './flechettes-db';
+import { Player, Result } from './flechettes-db';
 
 export const BACKUP_FORMAT = 1;
 
@@ -10,7 +10,7 @@ export interface Backup {
   exportedAt: string;
   players: Player[];
   results: Result[];
-  settings: { setsDefaults?: GameConfig; inputMode?: InputMode };
+  settings: { setsDefaults?: GameConfig };
 }
 
 /** Très au-dessus d'une photo réduite par `PhotoService`. */
@@ -58,10 +58,6 @@ function dart(value: unknown): Dart {
 function photo(value: unknown): string {
   check(typeof value === 'string' && value.length <= PHOTO_MAX_LENGTH);
   check(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value));
-  return value;
-}
-function inputMode(value: unknown): InputMode {
-  check(value === 'board' || value === 'keypad');
   return value;
 }
 
@@ -120,9 +116,6 @@ export function parseBackup(text: string): Backup | null {
       settings: {
         ...(settings['setsDefaults'] !== undefined && {
           setsDefaults: config(settings['setsDefaults']),
-        }),
-        ...(settings['inputMode'] !== undefined && {
-          inputMode: inputMode(settings['inputMode']),
         }),
       },
     };

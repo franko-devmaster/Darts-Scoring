@@ -4,7 +4,7 @@ Nom de travail : « Fléchettes ». Dépôt : `franko-devmaster/Darts-Scoring`.
 
 ## 1. Vision
 
-Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près de la cible, partagé par tous les joueurs, en français. On touche sur une cible dessinée l'endroit où la fléchette est plantée ; l'application tient les scores, les manches, les sets et les statistiques.
+Noter une partie de fléchettes sans rien calculer, sur un iPad mini 6 partagé près de la cible ou sur un iPhone, en français. On touche le chiffre de la zone où la fléchette est plantée ; l'application tient les scores, les manches, les sets et les statistiques.
 
 ## 2. Périmètre
 
@@ -19,7 +19,7 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 ### E1. Joueurs
 
 - F1.1 Un joueur enregistré est créé, renommé et supprimé **uniquement dans Réglages**, avec son seul prénom (16 caractères au plus).
-- F1.1 bis Un joueur enregistré peut avoir une photo, prise ou choisie sur l'iPad dans Réglages. Elle est recadrée au centre et réduite à 256 px. Sans photo, et pour un invité, l'initiale s'affiche.
+- F1.1 bis Un joueur enregistré peut avoir une photo, prise ou choisie sur l'appareil dans Réglages. Elle est recadrée au centre et réduite à 256 px. Sans photo, et pour un invité, l'initiale s'affiche.
 - F1.2 La suppression demande confirmation et efface aussi ses statistiques.
 - F1.3 Un invité s'ajoute pendant la préparation d'une partie. Rien n'est conservé pour lui après la partie, ni prénom ni fléchettes.
 - F1.4 Une partie réunit 1 à 4 joueurs, dans un ordre modifiable. La préparation commence toujours vide ; seule la revanche reprend les mêmes joueurs.
@@ -42,12 +42,11 @@ Noter une partie de fléchettes sans rien calculer. Un iPad mini 6 posé près d
 
 ### E4. Saisie et écran de jeu
 
-- F4.1 Deux saisies au choix, « Cible » ou « Chiffres », à changer à tout moment, même pendant une volée. Le dernier choix est retenu. La cible dessinée a des zones simple, double, triple, 25 et 50. Anneaux élargis pour le doigt, ordre réel des secteurs.
+- F4.1 Saisie par un tableau de chiffres uniquement. La cible dessinée, présente jusqu'à la 1.3.1, est retirée : elle ne servait pas.
 - F4.1 bis Le tableau de chiffres présente 1 à 20 en quatre lignes de cinq, puis 25 et 50. Simple, Double ou Triple se choisit avant le chiffre et revient à Simple après chaque fléchette. Cartes, « Annuler » et « Loupé », multiplicateur, chiffres, puis 25 et 50 forment des zones nettement séparées.
-- F4.2 La zone s'allume au contact, on glisse pour corriger, la fléchette compte quand le doigt se lève. Un second doigt est ignoré.
-- F4.2 bis La cible est aussi grande que possible : toute la hauteur en paysage, toute la largeur en portrait. Les autres éléments se partagent la place restante.
-- F4.3 Loupé : bouton dédié rouge, ou toucher hors des zones de score.
-- F4.4 Affichage : cartes de même taille pour tous ; le joueur actif se distingue par une couleur qu'aucun bouton n'utilise et le libellé « Joueur actif ». Photo, reste, sets et manches, dernière volée et son total (la volée en cours pour le joueur actif), moyenne par volée et nombre de fléchettes sur toute la partie, volée en cours comprise.
+- F4.2 Sur iPhone : contenu juste sous l'îlot de la caméra ; le joueur actif en grand, les autres en tuiles dans l'ordre de passage ; « Annuler » et « Loupé » tout en bas, sans toucher les chiffres. Sans défilement, aussi couché.
+- F4.3 Loupé : bouton dédié rouge.
+- F4.4 Affichage : sur iPad, cartes de même taille pour tous ; le joueur actif se distingue par une couleur qu'aucun bouton n'utilise et le libellé « Joueur actif ». Photo, reste, sets et manches, dernière volée et son total (la volée en cours pour le joueur actif), moyenne par volée et nombre de fléchettes sur toute la partie, volée en cours comprise. Les tuiles de l'iPhone se limitent au prénom, au reste, aux sets et manches, au total de la dernière volée et à la moyenne.
 - F4.5 Passage automatique au joueur suivant, sans bloquer la saisie. La volée reste sur la carte du joueur ; une manche ou un set gagné s'y annonce jusqu'à la fléchette suivante.
 - F4.6 « Annuler », gris ardoise avec une flèche de retour, retire la dernière fléchette, y compris après un changement de joueur, de manche ou de set, et depuis l'écran de fin.
 - F4.7 La partie est sauvegardée après chaque fléchette et reprise après fermeture.
@@ -93,7 +92,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 ## 4. Exigences non fonctionnelles
 
-- **Appareil** : iPad mini 6, iPadOS à jour. Paysage (1133 x 744) en priorité, portrait utilisable. Pas d'autre appareil visé.
+- **Appareils** : iPad mini 6, paysage (1133 x 744) en priorité, portrait utilisable. iPhone droit en priorité, utilisable couché, à partir de 375 x 667. Système à jour. Chaque appareil a ses propres données jusqu'à la synchronisation (1.6.0).
 - **Hors ligne** : tout fonctionne sans réseau après l'installation.
 - **Lisibilité** : reste du joueur actif lisible depuis la ligne de lancer (2,37 m).
 - **Toucher** : boutons de 48 px au minimum ; anneaux double et triple d'environ 8 mm.
@@ -135,7 +134,7 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 
 | Sujet | Décision |
 |---|---|
-| Saisie | Cible dessinée ou tableau de chiffres, au choix (0.5.0) |
+| Saisie | Tableau de chiffres seul (1.4.0) |
 | Claude | Aucune intégration |
 | Création de joueurs | Dans Réglages seulement |
 | Invités | Rien n'est conservé |
@@ -146,8 +145,8 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 
 ## 9. Stratégie de test
 
-- **Vitest** : moteur de jeu, suggestion de sortie, géométrie de la cible, statistiques, repositories, export et import (aller-retour).
-- **Playwright** : au moins un parcours par itération, dimensions de l'iPad mini 6 en paysage et en portrait, rendu Chromium, tactile activé.
+- **Vitest** : moteur de jeu, suggestion de sortie, statistiques, repositories, export et import (aller-retour).
+- **Playwright** : au moins un parcours par itération, dimensions de l'iPad mini 6 en paysage et en portrait et de l'iPhone, rendu Chromium, tactile activé.
 - **Garde** dès l'itération 0 : aucun débordement horizontal, sur chaque écran.
 - **Sur l'iPad** : toucher réel, écran allumé, installation, mise à jour, hors ligne.
 
@@ -182,3 +181,7 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 1.2.0 | Écran de jeu dégagé de la barre d'état, panneau des scores plus étroit, type de jeu en grand, « Loupé » en rouge et « Annuler » en gris |
 | 1.3.0 | Moyennes sans les volées annulées ; statistiques par période, graphique d'évolution, statistiques avancées sur demande |
 | 1.3.1 | Moyennes sans les volées entièrement loupées ; une couleur vive par joueur, avec une puce dans les statistiques |
+| Maquette iPhone (`docs/maquette/iphone.html`) | Validée |
+| 1.4.0 | Version iPhone ; cible dessinée retirée, saisie par chiffres seule |
+| 1.5.0 | À faire : fusion des données de plusieurs appareils, sans doublon ni perte |
+| 1.6.0 | À faire : synchronisation automatique par un dépôt GitHub privé, distinct de celui du code ; au lancement et après chaque partie, sans les photos |

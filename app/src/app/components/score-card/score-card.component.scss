@@ -1,3 +1,5 @@
+@use '../../../styles/phone' as *;
+
 // La carte est un conteneur : elle change de disposition selon la hauteur dont elle dispose.
 :host {
   --quiet: var(--color-soft);
@@ -126,11 +128,6 @@
     border-color: var(--quiet);
     border-style: dashed;
   }
-
-  &.aiming {
-    background: var(--color-white);
-    color: var(--color-ink);
-  }
 }
 
 .total {
@@ -164,6 +161,10 @@
     display: block;
     color: var(--color-cream);
     font: 700 25px/1 var(--font-title);
+  }
+
+  .stats-label {
+    font-size: inherit;
   }
 
   span {
@@ -276,5 +277,148 @@
     span {
       margin-top: 2px;
     }
+  }
+}
+
+@include phone {
+  // Le joueur actif, sur toute la largeur.
+  :host(.active) {
+    height: clamp(146px, 23.5vh, 215px);
+
+    .layout {
+      --avatar: clamp(30px, 21cqh, 44px);
+
+      grid-template-areas: 'who who who who' 'remaining remaining stats stats' 'slots slots slots total';
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 7px;
+      padding: 7px 12px;
+    }
+
+    .name {
+      font-size: 18px;
+    }
+
+    .tally b {
+      font-size: 24px;
+    }
+
+    .remaining {
+      font-size: clamp(60px, 43cqh, 88px);
+    }
+
+    .visit {
+      display: contents;
+    }
+
+    .slots {
+      grid-area: slots;
+      gap: 7px;
+    }
+
+    .slot {
+      flex: 1;
+      height: clamp(32px, 20cqh, 42px);
+      font-size: 22px;
+    }
+
+    .total {
+      grid-area: total;
+      min-height: 0;
+      margin-top: 0;
+      font-size: 26px;
+
+      small {
+        display: block;
+        line-height: 1.1;
+      }
+    }
+
+    .stats b {
+      font-size: 28px;
+    }
+
+    .stats span {
+      margin-top: 1px;
+    }
+  }
+
+  // Les autres en tuiles : prénom et dernière volée, reste et moyenne, puis sets et manches.
+  :host(:not(.active)) {
+    height: 56px;
+
+    .layout {
+      grid-template-areas: 'name total' 'remaining stats' 'tally tally';
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 6px;
+      padding: 4px 9px;
+    }
+
+    .who,
+    .identity,
+    .visit {
+      display: contents;
+    }
+
+    app-avatar,
+    .info,
+    .slots,
+    .stats span,
+    .stats-label {
+      display: none;
+    }
+
+    .name {
+      grid-area: name;
+      font-size: 14px;
+    }
+
+    .remaining {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .total {
+      grid-area: total;
+      min-height: 0;
+      margin: 0;
+      color: var(--quiet);
+      font: 600 14px/1.2 var(--font-text);
+
+      &.bust {
+        padding: 0 4px;
+        color: var(--color-white);
+        font-size: 12px;
+      }
+    }
+
+    .stats b {
+      color: var(--quiet);
+      font: 500 14px var(--font-text);
+    }
+
+    .tally {
+      grid-area: tally;
+      gap: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+
+      b {
+        display: inline;
+        font: inherit;
+        font-weight: 600;
+      }
+    }
+  }
+
+  :host(.with-tally:not(.active)) {
+    height: 71px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  :host(.active) {
+    height: 165px;
   }
 }
