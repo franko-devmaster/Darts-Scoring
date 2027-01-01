@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Backup } from '../db/backup-format';
+import { Merge } from '../db/merge';
 import { BackupRepository } from '../db/backup.repository';
 import { ResultRepository } from '../db/result.repository';
 import { SettingsRepository } from '../db/settings.repository';
@@ -64,14 +65,38 @@ export class BackupDatastore {
 
   /** Remplace toutes les données. Refusé pendant une partie, dont les joueurs pourraient disparaître. */
   async restore(backup: Backup): Promise<'done' | 'playing' | 'failed'> {
+    const outcome = await this.write(async () => {
+      await this.repository.replace(backup);
+      return 'done' as const;
+    });
+    await this.settings.load();
+    return outcome;
+  }
+
+  /** Ce que la fusion changerait, null si les données sont illisibles. */
+  async preview(backup: Backup): Promise<Merge | null> {
+    try {
+      await this.game.saved();
+      return await this.repository.preview(backup);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Ajoute ce que la sauvegarde a en plus. Refusé pendant une partie, comme la restauration. */
+  merge(backup: Backup): Promise<Merge | 'playing' | 'failed'> {
+    return this.write(() => this.repository.merge(backup));
+  }
+
+  private async write<T>(change: () => Promise<T>): Promise<T | 'playing' | 'failed'> {
     if (this.game.game()) return 'playing';
     try {
       await this.game.saved();
-      await this.repository.replace(backup);
+      const outcome = await change();
+      await Promise.all([this.players.load(), this.refresh()]);
+      return outcome;
     } catch {
       return 'failed';
     }
-    await Promise.all([this.players.load(), this.settings.load(), this.refresh()]);
-    return 'done';
   }
 }

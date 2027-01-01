@@ -4,6 +4,7 @@ import { FlechettesDb } from './flechettes-db';
 
 const SETS_DEFAULTS = 'setsDefaults';
 const LAST_EXPORT = 'lastExport';
+const DELETED_PLAYERS = 'deletedPlayers';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsRepository {
@@ -15,6 +16,14 @@ export class SettingsRepository {
 
   async saveSetsDefaults(config: GameConfig): Promise<void> {
     await this.db.settings.put(config, SETS_DEFAULTS);
+  }
+
+  async loadDeletedPlayers(): Promise<string[]> {
+    return ((await this.db.settings.get(DELETED_PLAYERS)) as string[] | undefined) ?? [];
+  }
+
+  async saveDeletedPlayers(identities: string[]): Promise<void> {
+    await this.db.settings.put(identities, DELETED_PLAYERS);
   }
 
   async loadLastExport(): Promise<string | undefined> {

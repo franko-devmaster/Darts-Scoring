@@ -69,7 +69,11 @@ export async function restore(page: Page, names: string[], games: PlayedGame[]):
     app: 'flechettes',
     format: 1,
     exportedAt: new Date().toISOString(),
-    players: names.map((name, i) => ({ id: i + 1, name, createdAt: new Date().toISOString() })),
+    players: names.map((name, i) => ({
+      id: i + 1,
+      name,
+      createdAt: new Date(Date.now() + i).toISOString(),
+    })),
     results: games.map(({ player, daysAgo, volleys }) => ({
       playerId: player,
       date: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),

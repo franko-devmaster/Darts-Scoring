@@ -6,7 +6,12 @@ import { PlayerResult } from '../game/stats';
 export interface Player {
   id: number;
   name: string;
+  /** Identifie le joueur sur tous les appareils : `id` ne vaut que sur celui-ci. */
   createdAt: string;
+  /** Autres `createdAt` du même joueur, créé séparément sur plusieurs appareils puis fusionné. */
+  aliases?: string[];
+  /** Date du dernier changement de prénom. */
+  renamedAt?: string;
   /** Image JPEG carrée, en `data:`. */
   photo?: string;
 }

@@ -54,6 +54,7 @@ docs/
 - `app-keypad` est la seule saisie. La cible dessinée a été retirée en 1.4.0
 - Photo d'un joueur : seulement dans `players`, lue par `PlayerDatastore.photoOf(id)`, jamais copiée dans la partie
 - Aucun message ni animation ne bloque la saisie
+- Fusion (`db/merge.ts`, fonction pure) : même résultat quel que soit l'ordre, et refaire une fusion ne change rien. Un joueur s'identifie par `createdAt`, jamais par `id`, qui ne vaut que sur un appareil ; une partie par joueur et date. Supprimer un joueur retient son identité dans `deletedPlayers`
 - Synchronisation (1.6.0, à venir) : dépôt GitHub privé distinct, jamais celui du code. Jamais de photo envoyée, et recevoir des données n'efface pas celles de l'appareil
 
 ## Conventions Angular

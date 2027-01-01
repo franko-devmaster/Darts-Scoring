@@ -9,6 +9,8 @@ const backup = (): Backup => ({
       id: 4,
       name: 'Anna',
       createdAt: '2026-12-01T10:00:00.000Z',
+      aliases: ['2026-12-05T10:00:00.000Z'],
+      renamedAt: '2026-12-06T10:00:00.000Z',
       photo: 'data:image/jpeg;base64,/9j/4A==',
     },
   ],
@@ -29,6 +31,7 @@ const backup = (): Backup => ({
       ],
     },
   ],
+  deletedPlayers: ['2026-11-01T10:00:00.000Z'],
   settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 } },
 });
 
@@ -56,6 +59,11 @@ describe('parseBackup', () => {
     expect(parseBackup(JSON.stringify(file))).toEqual(file);
   });
 
+  it('when it comes from before 1.5.0 should find no deleted player', () => {
+    const file = { ...backup(), deletedPlayers: undefined };
+    expect(parseBackup(JSON.stringify(file))).toEqual({ ...backup(), deletedPlayers: [] });
+  });
+
   it('should drop unknown fields', () => {
     const file = { ...backup(), extra: 1, players: [{ ...backup().players[0], extra: 1 }] };
     expect(parseBackup(JSON.stringify(file))).toEqual(backup());
@@ -67,6 +75,8 @@ describe('parseBackup', () => {
     ['another application', { app: 'macave' }],
     ['a newer format', { format: 2 }],
     ['a wrong date', { exportedAt: 'hier' }],
+    ['a wrong alias', { players: [{ ...backup().players[0], aliases: [1] }] }],
+    ['a wrong deleted player', { deletedPlayers: ['hier'] }],
     ['no players', { players: undefined }],
     ['an empty name', { players: [{ ...backup().players[0], name: ' ' }] }],
     ['a name too long', { players: [{ ...backup().players[0], name: 'x'.repeat(17) }] }],

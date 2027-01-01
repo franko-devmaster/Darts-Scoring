@@ -38,7 +38,11 @@ describe('PlayerDatastore', () => {
     await sut.add('zoé');
     const { id } = sut.players()[0];
     expect(await sut.rename(id, 'Zoé')).toBeNull();
-    expect((await reopen()).players()[0]).toMatchObject({ id, name: 'Zoé' });
+    expect((await reopen()).players()[0]).toMatchObject({
+      id,
+      name: 'Zoé',
+      renamedAt: expect.any(String),
+    });
   });
 
   it('setPhoto should survive closing the app, and be removable', async () => {

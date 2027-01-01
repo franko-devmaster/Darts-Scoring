@@ -44,7 +44,7 @@ test('sauvegarder, supprimer un joueur, restaurer : tout revient', async ({ page
   await expect(page.getByLabel('Prénom de Anna')).toHaveCount(0);
 
   await choose(page, file);
-  const dialog = page.getByRole('dialog', { name: /1 joueur, 1 résultat \?$/ });
+  const dialog = page.getByRole('dialog', { name: /1 joueur, 1 résultat\./ });
   await dialog.getByRole('button', { name: 'Remplacer' }).click();
   await expect(status(page)).toHaveText('Données restaurées.');
   await expect(page.getByLabel('Prénom de Anna')).toBeVisible();
@@ -52,6 +52,35 @@ test('sauvegarder, supprimer un joueur, restaurer : tout revient', async ({ page
   await page.goto('statistiques');
   await expect(page.getByRole('row', { name: /^Parties gagnées/ }).getByRole('cell')).toHaveText([
     '1',
+  ]);
+});
+
+test('fusionner la sauvegarde d’un autre appareil ajoute ses parties une seule fois', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const other = await browser.newPage({ baseURL });
+  await playOnce(other);
+  await other.getByRole('link', { name: 'Réglages' }).click();
+  const file = await save(other);
+  await other.close();
+
+  // Anna a aussi été créée ici, séparément.
+  await playOnce(page);
+  await page.getByRole('link', { name: 'Réglages' }).click();
+  await choose(page, file);
+  await expect(page.getByRole('dialog', { name: /Fusionner ajoute 1 résultat\./ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fusionner' }).click();
+  await expect(status(page)).toHaveText('Fusion terminée. Ajouté : 1 résultat.');
+  await choose(page, file);
+  await expect(page.getByRole('dialog', { name: /Fusionner n’ajoute rien/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Fusionner' }).click();
+  await expect(status(page)).toHaveText('Fusion terminée. Ajouté : rien.');
+
+  await page.goto('statistiques');
+  await expect(page.getByRole('row', { name: /^Parties gagnées/ }).getByRole('cell')).toHaveText([
+    '2',
   ]);
 });
 
@@ -70,7 +99,7 @@ test('la restauration est refusée pendant une partie', async ({ page }) => {
   await begin(page);
   await saved(page);
   await page.goto('reglages');
-  await page.getByRole('button', { name: 'Restaurer une sauvegarde' }).click();
+  await page.getByRole('button', { name: 'Importer une sauvegarde' }).click();
   await expect(status(page)).toHaveText('Terminez ou abandonnez d’abord la partie en cours.');
 });
 

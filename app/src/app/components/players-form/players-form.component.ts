@@ -80,7 +80,11 @@ const MESSAGES: Record<PlayerError, string> = {
     </app-dialog>
     <app-dialog
       #confirm
-      [question]="'Supprimer ' + (removing()?.name ?? '') + ' et toutes ses statistiques ?'"
+      [question]="
+        'Supprimer ' +
+        (removing()?.name ?? '') +
+        ' et toutes ses statistiques ? La suppression s’étend aux appareils qui fusionnent ensuite vos données.'
+      "
     >
       <button class="btn btn-danger" (click)="remove()">Supprimer</button>
       <button class="btn btn-plain">Annuler</button>

@@ -10,6 +10,8 @@ export interface Backup {
   exportedAt: string;
   players: Player[];
   results: Result[];
+  /** `createdAt` des joueurs supprimés, pour qu'une fusion ne les ramène pas. */
+  deletedPlayers: string[];
   settings: { setsDefaults?: GameConfig };
 }
 
@@ -62,12 +64,14 @@ function photo(value: unknown): string {
 }
 
 function player(value: unknown): Player {
-  const { id, name, createdAt, photo: image } = row(value);
+  const { id, name, createdAt, aliases, renamedAt, photo: image } = row(value);
   check(typeof name === 'string' && name.trim().length > 0 && name.length <= 16);
   return {
     id: int(id, 1),
     name,
     createdAt: date(createdAt),
+    ...(aliases !== undefined && { aliases: list(aliases, date) }),
+    ...(renamedAt !== undefined && { renamedAt: date(renamedAt) }),
     ...(image !== undefined && { photo: photo(image) }),
   };
 }
@@ -113,6 +117,8 @@ export function parseBackup(text: string): Backup | null {
       exportedAt: date(file['exportedAt']),
       players,
       results,
+      // Absent avant la 1.5.0.
+      deletedPlayers: list(file['deletedPlayers'] ?? [], date),
       settings: {
         ...(settings['setsDefaults'] !== undefined && {
           setsDefaults: config(settings['setsDefaults']),
