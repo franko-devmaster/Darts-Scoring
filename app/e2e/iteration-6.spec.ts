@@ -36,6 +36,30 @@ test('les statistiques suivent la période, trois mois par défaut', async ({ pa
   await expect(stat(page, 'Parties jouées')).toHaveText(['3', '1']);
 });
 
+test('chaque joueur garde sa couleur, du graphique au tableau', async ({ page }) => {
+  await restore(
+    page,
+    ['Marc', 'Anna'],
+    [
+      { player: 1, daysAgo: 2, volleys: [20] },
+      { player: 2, daysAgo: 20, volleys: [10] },
+    ],
+  );
+  await page.goto('statistiques');
+  const color = (root: string, name: string) =>
+    page
+      .locator(root)
+      .filter({ hasText: name })
+      .locator('.player-dot')
+      .evaluate((dot) => getComputedStyle(dot).backgroundColor);
+  const marc = await color('th', 'Marc');
+  expect(marc).not.toBe(await color('th', 'Anna'));
+  expect(await color('.legend .item', 'Marc')).toBe(marc);
+  await option(page, 'Période', '7 jours').click();
+  await expect(legend(page)).not.toContainText('Anna');
+  expect(await color('.legend .item', 'Marc')).toBe(marc);
+});
+
 test('une période sans partie le dit', async ({ page }) => {
   await restore(page, ['Anna'], [{ player: 1, daysAgo: 200, volleys: [20] }]);
   await page.goto('statistiques');

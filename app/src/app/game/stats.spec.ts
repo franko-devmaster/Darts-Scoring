@@ -80,6 +80,15 @@ describe('playerStats', () => {
     expect(stats.shortestLegs[0].value).toBe(8);
   });
 
+  it('should leave the volleys without any point out of the averages', () => {
+    // 60, puis trois loupées, puis 1 et D20.
+    const stats = playerStats([solo('20 20 20 0 0 0 1 D20')]);
+    expect(stats.average).toBeCloseTo((3 * 101) / 5);
+    expect(stats.firstNineAverage).toBeCloseTo((3 * 101) / 5);
+    expect(stats.missed).toBe(3 / 8);
+    expect(stats.shortestLegs[0].value).toBe(8);
+  });
+
   it('should limit the first nine darts to three volleys of each leg', () => {
     const stats = playerStats([solo('20 0 0 20 0 0 20 0 0 1 D20')]);
     expect(stats.firstNineAverage).toBe(20);

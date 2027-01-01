@@ -4,12 +4,17 @@ import { TrendPoint } from '../../game/trend';
 
 export interface TrendSeries {
   name: string;
-  /** Rang du joueur : sa couleur ne change pas quand la période change. */
+  /** Rang de création du joueur, qui donne sa couleur. */
   rank: number;
   points: TrendPoint[];
 }
 
-const COLORS = 4;
+const COLORS = 8;
+/** Couleur d'un joueur, la même dans le graphique et dans le tableau. */
+export const playerColor = (rank: number): string => `var(--color-series-${(rank % COLORS) + 1})`;
+/** Les couleurs reviennent : puce creuse et ligne en tirets. */
+export const colorReused = (rank: number): boolean => rank >= COLORS;
+
 /** Au-delà, les points de chaque jour se touchent. */
 const MARKED_DAYS = 40;
 
@@ -53,9 +58,8 @@ export class TrendChartComponent {
       const spots = points.map(({ day, average }) => `${this.x(day)} ${this.y(average)}`);
       return {
         name,
-        color: `var(--color-series-${(rank % COLORS) + 1})`,
-        // Au-delà de quatre joueurs, les couleurs reviennent avec un autre trait.
-        dash: ['none', '8 6', '2 5'][Math.floor(rank / COLORS)] ?? '14 5 2 5',
+        color: playerColor(rank),
+        reused: colorReused(rank),
         path: spots.length ? `M${spots.join('L')}` : '',
         // Un trait de longueur nulle à bout rond : un point qui ne se déforme pas avec le tracé.
         dots:

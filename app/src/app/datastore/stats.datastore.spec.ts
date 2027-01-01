@@ -9,8 +9,8 @@ describe('StatsDatastore', () => {
     await TestBed.inject(FlechettesDb).delete();
     TestBed.resetTestingModule();
     const players = TestBed.inject(PlayerDatastore);
-    await players.add('Anna');
     await players.add('Zoé');
+    await players.add('Anna');
     const [anna] = players.players();
     const game = TestBed.inject(GameDatastore);
     void game.start({ start: 40, out: 'double', legs: 1, sets: 1 }, [anna, { name: 'Invité' }]);
@@ -23,5 +23,6 @@ describe('StatsDatastore', () => {
       ['Anna', 1],
       ['Zoé', 0],
     ]);
+    expect(sut.stats().map(({ rank }) => rank)).toEqual([1, 0]);
   });
 });

@@ -10,6 +10,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { ChoiceComponent, ChoiceOption } from '../../components/choice/choice.component';
 import {
+  colorReused,
+  playerColor,
   TrendChartComponent,
   TrendSeries,
 } from '../../components/trend-chart/trend-chart.component';
@@ -41,6 +43,8 @@ export class StatistiquesPage {
     { value: 'year', label: '1 an' },
     { value: 'all', label: 'Tout' },
   ];
+  protected readonly playerColor = playerColor;
+  protected readonly colorReused = colorReused;
   protected readonly advanced = signal(false);
   protected readonly rows = computed(() =>
     this.advanced() ? [...this.simpleRows, ...this.advancedRows] : this.simpleRows,
@@ -49,7 +53,7 @@ export class StatistiquesPage {
   protected readonly series = computed<TrendSeries[]>(() =>
     this.store
       .stats()
-      .map(({ name, trend }, rank) => ({ name, rank, points: trend }))
+      .map(({ name, trend, rank }) => ({ name, rank, points: trend }))
       .filter(({ points }) => points.length),
   );
 

@@ -25,7 +25,14 @@
           <tr>
             <th scope="col">Joueur</th>
             @for (player of store.stats(); track player.id) {
-              <th scope="col">{{ player.name }}</th>
+              <th scope="col">
+                <span
+                  class="player-dot"
+                  [class.player-dot-hollow]="colorReused(player.rank)"
+                  [style.--player-color]="playerColor(player.rank)"
+                ></span>
+                {{ player.name }}
+              </th>
             }
           </tr>
         </thead>
@@ -51,8 +58,9 @@
       </button>
     </div>
     <p class="soft">
-      Calculées sur les parties terminées, d’après les zones touchées. Une volée annulée n’entre pas
-      dans les moyennes. Une partie jouée seul compte comme jouée, jamais comme gagnée.
+      Calculées sur les parties terminées, d’après les zones touchées. Une volée annulée ou
+      entièrement loupée n’entre pas dans les moyennes. Une partie jouée seul compte comme jouée,
+      jamais comme gagnée.
     </p>
   } @else {
     <p>Aucun joueur enregistré. Ajoutez-en un dans les réglages.</p>

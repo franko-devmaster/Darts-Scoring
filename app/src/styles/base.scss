@@ -100,6 +100,22 @@ p {
   color: var(--color-soft);
 }
 
+.player-dot {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 5px solid var(--player-color);
+  border-radius: 50%;
+  background: var(--player-color);
+  vertical-align: -2px;
+}
+
+.player-dot-hollow {
+  background: none;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

@@ -3,9 +3,11 @@
   <span class="date">{{ selected() | date: 'd MMMM y' }}</span>
   @for (line of lines(); track $index) {
     <span class="item">
-      <svg class="key" viewBox="0 0 24 4" aria-hidden="true">
-        <path d="M1 2H23" [style.stroke]="line.color" [style.stroke-dasharray]="line.dash" />
-      </svg>
+      <span
+        class="player-dot"
+        [class.player-dot-hollow]="line.reused"
+        [style.--player-color]="line.color"
+      ></span>
       {{ line.name }}
       <b>{{ line.value === null ? '-' : (line.value | number: '1.1-1') }}</b>
     </span>
@@ -32,7 +34,7 @@
           class="line"
           [attr.d]="line.path"
           [style.stroke]="line.color"
-          [style.stroke-dasharray]="line.dash"
+          [class.dashed]="line.reused"
         />
         <path class="dots" [attr.d]="line.dots" [style.stroke]="line.color" />
       }
