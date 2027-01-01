@@ -24,9 +24,16 @@ export class StatsDatastore {
   readonly periodEmpty = computed(() => !this.inPeriod().length);
   /** Une entrée par joueur enregistré, même sans partie. */
   readonly stats = computed(() =>
-    this.players.players().map(({ id, name }) => {
+    this.players.players().map(({ id, name }, _, all) => {
       const results = this.inPeriod().filter((result) => result.playerId === id);
-      return { id, name, stats: playerStats(results), trend: dailyAverages(results) };
+      return {
+        id,
+        name,
+        // Ordre de création : ajouter un joueur ne change pas le rang des autres.
+        rank: all.filter((other) => other.id < id).length,
+        stats: playerStats(results),
+        trend: dailyAverages(results),
+      };
     }),
   );
 

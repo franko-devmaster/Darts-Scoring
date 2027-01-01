@@ -15,15 +15,16 @@
   color: var(--color-soft);
 }
 
+@media (orientation: portrait) {
+  .date {
+    flex-basis: 100%;
+  }
+}
+
 .item {
   display: inline-flex;
   gap: 7px;
   align-items: center;
-}
-
-.key {
-  width: 24px;
-  height: 4px;
 }
 
 b {
@@ -77,8 +78,16 @@ path {
   stroke: var(--color-soft);
 }
 
+.line {
+  stroke-width: 3px;
+}
+
+.dashed {
+  stroke-dasharray: 8 7;
+}
+
 .dots {
-  stroke-width: 9px;
+  stroke-width: 12px;
 }
 
 .dates {
