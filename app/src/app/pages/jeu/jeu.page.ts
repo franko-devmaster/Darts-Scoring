@@ -1,13 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BoardComponent } from '../../components/board/board.component';
 import { DialogComponent } from '../../components/dialog/dialog.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { KeypadComponent } from '../../components/keypad/keypad.component';
@@ -18,17 +10,12 @@ import {
 } from '../../components/score-card/score-card.component';
 import { GameDatastore } from '../../datastore/game.datastore';
 import { PlayerDatastore } from '../../datastore/player.datastore';
-import { SettingsDatastore } from '../../datastore/settings.datastore';
 import { suggestCheckout } from '../../game/checkout';
 import { Dart, dartLabel, dartsTotal, Visit } from '../../game/replay';
 import { summarize } from '../../game/summary';
 import { WakeLockService } from '../../services/wake-lock.service';
 
 const VISIT_SLOTS = [0, 1, 2];
-const INPUT_MODES = [
-  { value: 'board', label: 'Cible' },
-  { value: 'keypad', label: 'Chiffres' },
-] as const;
 
 function toSlot(dart: Dart | undefined, kind: ScoreSlot['kind'] = 'dart'): ScoreSlot {
   if (!dart) return { label: '', kind: 'empty' };
@@ -50,7 +37,7 @@ function visitNews(visit: Visit, active: boolean): ScoreCard['news'] {
 
 @Component({
   selector: 'app-jeu',
-  imports: [BoardComponent, DialogComponent, IconComponent, KeypadComponent, ScoreCardComponent],
+  imports: [DialogComponent, IconComponent, KeypadComponent, ScoreCardComponent],
   templateUrl: './jeu.page.html',
   styleUrl: './jeu.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,10 +46,6 @@ export class JeuPage {
   private readonly router = inject(Router);
   private readonly players = inject(PlayerDatastore);
   protected readonly store = inject(GameDatastore);
-  protected readonly settings = inject(SettingsDatastore);
-  protected readonly aimed = signal<Dart | null>(null);
-
-  protected readonly modes = INPUT_MODES;
 
   protected readonly volley = computed(() => this.store.state()?.volley ?? []);
   private readonly advice = computed(() => {
@@ -74,10 +57,8 @@ export class JeuPage {
   /** Volée en cours ; les cases libres montrent la sortie conseillée. */
   private readonly slots = computed<ScoreSlot[]>(() => {
     const volley = this.volley();
-    const aimed = this.aimed();
     return VISIT_SLOTS.map((slot) => {
       if (volley[slot]) return toSlot(volley[slot]);
-      if (aimed && slot === volley.length) return toSlot(aimed, 'aiming');
       return toSlot(this.advice()[slot - volley.length], 'advice');
     });
   });
@@ -98,6 +79,7 @@ export class JeuPage {
         photo: this.players.photoOf(id),
         guest: id === undefined,
         active,
+        wait: (player - state.turn + game.players.length) % game.players.length,
         remaining: state.remaining[player],
         tally: this.store.multi() ? { sets: state.sets[player], legs: state.legs[player] } : null,
         slots: active ? this.slots() : VISIT_SLOTS.map((slot) => toSlot(last?.darts[slot])),

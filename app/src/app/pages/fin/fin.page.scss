@@ -1,3 +1,5 @@
+@use '../../../styles/phone' as *;
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -19,4 +21,16 @@ th:first-child {
   background: var(--color-cream);
   color: var(--color-ink);
   font-weight: 600;
+}
+
+@include phone {
+  table {
+    font-size: 15px;
+  }
+
+  th,
+  td {
+    padding: 9px 4px;
+    line-height: 1.2;
+  }
 }

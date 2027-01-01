@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { activeCard, card, startGame, throwDarts, zonePosition, saved } from './helpers';
+import { activeCard, card, startGame, throwDarts, saved } from './helpers';
 
 test('un 301 se joue de bout en bout, puis se rejoue', async ({ page }) => {
   await startGame(page, { start: 301 });
@@ -57,20 +57,6 @@ test('Annuler revient en arrière, après un changement de joueur et après la v
   await expect(activeCard(page)).toContainText('Anna');
   await throwDarts(page, '0');
   await expect(activeCard(page)).toContainText('Marc');
-});
-
-test('glisser corrige la zone avant de lever le doigt', async ({ page }) => {
-  await startGame(page);
-  const wrong = await zonePosition(page, '1');
-  const right = await zonePosition(page, 'T20');
-  await page.mouse.move(wrong.x, wrong.y);
-  await page.mouse.down();
-  await expect(page.locator('.slot').first()).toHaveText('1');
-  await expect(activeCard(page)).toContainText('501');
-  await page.mouse.move(right.x, right.y);
-  await expect(page.locator('.slot').first()).toHaveText('T20');
-  await page.mouse.up();
-  await expect(activeCard(page)).toContainText('441');
 });
 
 test('la partie se reprend après fermeture, se met en pause et s’abandonne', async ({ page }) => {

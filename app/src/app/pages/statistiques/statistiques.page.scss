@@ -1,3 +1,5 @@
+@use '../../../styles/phone' as *;
+
 /* Tout l'essentiel, bouton compris, tient sur un écran en paysage à quatre joueurs. */
 .page {
   gap: 14px;
@@ -33,4 +35,33 @@ th:first-child {
   background: var(--color-bg);
   font-weight: 500;
   text-align: left;
+}
+
+@include phone {
+  app-choice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  table {
+    font-size: 15px;
+  }
+
+  th,
+  td {
+    padding: 6px 5px;
+  }
+
+  // Un intitulé long passe à la ligne plutôt que de chasser les joueurs hors de l'écran.
+  th:first-child {
+    width: 34vw;
+    min-width: 104px;
+    padding-left: 0;
+    white-space: normal;
+  }
+
+  .player-dot {
+    display: block;
+    margin: 0 0 3px auto;
+  }
 }

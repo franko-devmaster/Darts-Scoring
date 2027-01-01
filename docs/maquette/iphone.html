@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquette iPhone fléchettes</title>
+<meta name="claude:search" content="Maquette cliquable en français d'un marqueur de fléchettes pour téléphone. On ajoute des joueurs, on note chaque fléchette sur un tableau de chiffres, le joueur actif s'affiche en grand et les autres en tuiles. Montre aussi la fin de partie, les statistiques et la synchronisation entre appareils. Fond vert de pub.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#12382b;--deep:#0b261d;--line:#3c6354;--cream:#f5ecd7;--soft:#bcd0c4;--ink:#14201b;--red:#c5301f;--button:#9cc4ac;--active:#2a6f9e;--undo:#51606b}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--cream);font:16px/1.35 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow-x:clip}
+#app{height:100dvh;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 8px)}
+@media(min-width:600px){body{background:#08190f;display:grid;place-items:center;min-height:100vh}#app{width:393px;height:852px;padding:59px 12px 34px;background:var(--bg);border:0;border-radius:44px;outline:10px solid #000}}
+h1,h2,b.n{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:23px}p{margin:0}
+button,input{font:inherit;font-weight:600;min-height:48px;border-radius:8px;border:2px solid var(--button);background:none;color:var(--button);padding:6px 14px}
+input{width:100%;background:var(--deep);border-color:var(--line);color:var(--cream);font-weight:500;-webkit-user-select:text;user-select:text}
+button{cursor:pointer}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--button);color:var(--deep)}
+.on{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+.undo{background:var(--undo);border-color:var(--undo);color:#fff}
+.red{background:var(--red);border-color:var(--red);color:#fff}
+.soft{color:var(--soft)}.small{font-size:14px}
+.page{display:grid;gap:18px;padding:0 4px;align-content:start}
+.head,.row{display:flex;gap:8px;align-items:center}.head{justify-content:space-between}.wrap{flex-wrap:wrap}input+button{flex:none}
+.modes{display:grid;gap:10px}.modes button{text-align:left;padding:14px 16px}.modes .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes b{display:block;font-size:30px}.modes span{font-weight:500}
+.list{display:grid;gap:8px}.item{display:flex;align-items:center;gap:10px;background:var(--deep);border-radius:8px;padding:6px 6px 6px 12px;min-height:56px}.item span:nth-child(2){flex:1;font-weight:600}
+.av{display:grid;place-items:center;border-radius:50%;background:#3f6350;width:34px;height:34px;font:700 17px "Barlow Condensed",sans-serif;flex:none}
+.game{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:9px}
+.game .head b{font-size:28px}.game .head i{font:600 21px "Barlow Condensed",sans-serif}
+.card{background:var(--active);border-radius:10px;padding:10px 12px;display:grid;gap:6px;color:#fff}
+.card .av{width:42px;height:42px;font-size:22px}
+.card .who{display:flex;gap:10px;align-items:center}.card .who div{flex:1;font-weight:600;font-size:18px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.card .mid{display:flex;align-items:center;justify-content:space-between}.card .score{font-size:84px;line-height:.9}
+.card .avg{text-align:right;line-height:1.15;font-size:14px}.card .avg b{display:block;font-size:30px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.slots b{display:grid;place-items:center;height:40px;border-radius:6px;background:#1f557b;font-size:23px}.slots .next{background:none;border:2px solid #fff}.slots .sum{background:none;font-size:27px}
+.hint{min-height:20px;font-weight:600;font-size:15px}
+.others{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.tile{background:var(--deep);border-radius:8px;padding:6px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
+.tile span{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile .last{text-align:right;color:var(--soft);font-weight:500}.tile b{font-size:31px;line-height:1}.tile small{color:var(--soft);text-align:right;font-size:13px}
+.pad{display:grid;gap:7px;grid-template-rows:50px repeat(4,minmax(44px,1fr)) 50px;max-height:420px}
+.pad div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.pad button{min-height:0;padding:0;color:var(--cream);font:700 29px/1 "Barlow Condensed",sans-serif}.pad .mult button{font-size:22px;color:var(--button)}.pad .mult .on{color:var(--ink)}
+.pad small{font:500 16px Barlow,sans-serif;color:var(--soft);margin-left:6px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.acts button{min-height:56px;font-size:18px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:500}td:first-child,th:first-child{text-align:left}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;background:var(--c)}
+svg{display:block;width:100%;height:130px;overflow:visible}
+.box{background:var(--deep);border-radius:10px;padding:14px;display:grid;gap:12px}
+@media(max-height:740px) and (max-width:599px){.game{gap:6px}.game .head button,.acts button{min-height:44px}.card{padding:7px 12px;gap:3px}.card .av{width:32px;height:32px;font-size:18px}.card .who div{font-size:16px}.card small{font-size:12px}.card .score{font-size:60px}.card .avg b{font-size:24px}.slots b{height:31px;font-size:20px}.hint{font-size:14px;min-height:18px}.tile{padding:3px 8px}.tile b{font-size:25px}.pad{gap:5px;grid-template-rows:40px repeat(4,minmax(38px,1fr)) 40px}.pad div{gap:5px}.pad button{font-size:25px}.pad .mult button{font-size:19px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const app=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=(v,d=1)=>v==null?'-':v.toLocaleString('fr-CH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const known=['Anna','Marc','Sophie','Léo'];
+let S={view:'jeu',start:501,out:'double',players:[...known],darts:[],mult:1};
+for(const t of '20 5 1 T20 20 20 T19 5 D20 20 20 5 T20 T20 19 7 60'.split(' '))if(t!=='60')S.darts.push({m:t[0]==='T'?3:t[0]==='D'?2:1,v:+t.replace(/\D/,'')});
+const pts=d=>d.m*d.v,lab=d=>d.v?['','','D','T'][d.m]+d.v:'0',dbl=d=>d.m===2||d.v===50;
+function play(){
+  const P=S.players.map(name=>({name,left:S.start,pts:0,used:0,thrown:0,last:null}));let turn=0,vol=[],win=-1,bust=null;
+  for(const d of S.darts){const p=P[turn];vol.push(d);p.thrown++;const sum=vol.reduce((a,x)=>a+pts(x),0),r=p.left-sum;
+    const b=r<0||S.out==='double'&&(r===1||r===0&&!dbl(d));bust=null;
+    if(b){p.last='annulée';bust=p.name;vol=[];turn=(turn+1)%P.length}
+    else if(r===0||vol.length===3){p.left=r;if(sum){p.pts+=sum;p.used+=vol.length}p.last=sum;if(r===0){win=turn;vol=[];break}vol=[];turn=(turn+1)%P.length}}
+  return{P,turn,vol,win,bust}}
+const T=[50,25];for(let v=20;v;v--)T.unshift(v);const all=[];for(let v=20;v;v--)all.push({m:3,v});all.push({m:1,v:50},{m:1,v:25});for(let v=20;v;v--)all.push({m:1,v},{m:2,v});
+function out(r,n){for(const d of all)if(pts(d)===r&&(S.out==='single'||dbl(d)))return[d];if(n>1)for(const d of all)if(pts(d)<r){const o=out(r-pts(d),n-1);if(o)return[d,...o]}return null}
+const best=(r,n)=>{for(let k=1;k<=n;k++){const o=r<=170&&out(r,k);if(o)return o}return null};
+const av=n=>`<span class="av">${esc(n[0])}</span>`,head=(t,back='accueil')=>`<div class="head"><h1>${t}</h1><button data-go="${back}">Retour</button></div>`;
+const views={
+accueil:()=>`<div class="page"><h1 style="font-size:46px">Fléchettes</h1><p class="small soft">Synchronisé il y a 2 minutes</p>${S.darts.length?'<button class="main" data-go="jeu">Reprendre la partie en cours</button>':''}<h2>Commencer une partie</h2><div class="modes"><div class="two"><button class="main" data-start="501"><b class="n">501</b><span>Partie rapide</span></button><button class="main" data-start="301"><b class="n">301</b><span>Partie rapide</span></button></div><button class="main" data-start="501"><b class="n">Partie en sets</b><span>Nombre de sets et de manches au choix</span></button><button class="main" data-start="501"><b class="n">Championnat du monde</b><span>501, sortie double, à deux joueurs</span></button></div><div class="row"><button data-go="stats">Statistiques</button><button data-go="reglages">Réglages</button></div></div>`,
+preparation:()=>`<div class="page">${head('Partie rapide '+S.start)}<h2>Joueurs de la partie (${S.players.length}/4)</h2><div class="list">${S.players.map((n,i)=>`<div class="item">${av(n)}<span>${esc(n)}</span><button data-off="${i}" aria-label="Retirer ${esc(n)}">Retirer</button></div>`).join('')||'<p class="soft">Ajoutez un joueur. Le premier commence.</p>'}</div>${S.players.length<4?`<div class="row wrap">${known.filter(n=>!S.players.includes(n)).map(n=>`<button data-add="${n}">+ ${n}</button>`).join('')}</div><div class="row"><input id="guest" maxlength="16" placeholder="Prénom d’un invité" aria-label="Prénom d’un invité"><button data-guest>Ajouter</button></div>`:''}<h2>Sortie</h2><div class="row"><button data-out="single" class="${S.out==='single'?'on':''}">Simple</button><button data-out="double" class="${S.out==='double'?'on':''}">Double</button></div><button class="main" data-begin ${S.players.length?'':'disabled'}>Commencer la partie</button></div>`,
+jeu(){const g=play();if(g.win>=0)return views.fin(g);const p=g.P[g.turn],sum=g.vol.reduce((a,x)=>a+pts(x),0),left=p.left-sum,u=p.used+(sum?g.vol.length:0),tip=best(left,3-g.vol.length),N=g.P.length;
+  const rest=Array.from({length:N-1},(_,i)=>g.P[(g.turn+1+i)%N]);
+  return `<div class="game"><div class="head"><span><b class="n">${S.start}</b> <i>${S.out==='double'?'double':'simple'}</i></span><button data-go="accueil">Quitter</button></div>
+  <div class="card"><div class="who">${av(p.name)}<div>${esc(p.name)}<br><small>Joueur actif</small></div><small>Manches <b class="n" style="font-size:22px">0</b></small></div><div class="mid"><b class="n score">${left}</b><div class="avg"><b class="n">${u?nf(3*(p.pts+sum)/u):'-'}</b>moyenne<br>${p.thrown} fléchette${p.thrown>1?'s':''}</div></div><div class="slots">${[0,1,2].map(i=>`<b class="n ${i===g.vol.length?'next':''}">${g.vol[i]?lab(g.vol[i]):''}</b>`).join('')}<b class="n sum">${g.vol.length?sum:''}</b></div><div class="hint" role="status">${g.bust&&!g.vol.length?esc(g.bust)+' : volée annulée':tip?'Sortie : '+tip.map(lab).join(', '):''}</div></div>
+  <div class="others">${rest.map(o=>`<div class="tile"><span>${esc(o.name)}</span><span class="last">${o.last==null?'':o.last==='annulée'?'ann.':'+'+o.last}</span><b class="n">${o.left}</b><small>${o.used?nf(3*o.pts/o.used):''}</small></div>`).join('')}</div>
+  <div class="pad"><div class="mult">${['Simple','Double','Triple'].map((t,i)=>`<button data-m="${i+1}" aria-pressed="${S.mult===i+1}" class="${S.mult===i+1?'on':''}">${t}</button>`).join('')}</div>${[0,5,10,15].map(r=>`<div>${[1,2,3,4,5].map(c=>`<button data-v="${r+c}">${r+c}</button>`).join('')}</div>`).join('')}<div><button data-v="25">25<small>Bulle</small></button><button data-v="50">50<small>Plein centre</small></button></div></div>
+  <div class="acts"><button class="undo" data-undo ${S.darts.length?'':'disabled'}>Annuler</button><button class="red" data-v="0">Loupé</button></div></div>`},
+fin:g=>`<div class="page"><h1>${esc(g.P[g.win].name)} gagne la partie</h1><div class="list">${[...g.P].sort((a,b)=>a.left-b.left).map(p=>`<div class="item">${av(p.name)}<span>${esc(p.name)}</span><span style="text-align:right;padding-right:8px"><b class="n" style="font-size:24px">${p.used?nf(3*p.pts/p.used):'-'}</b><br><small class="soft">moyenne</small></span></div>`).join('')}</div><p class="small soft">La partie est envoyée aux autres appareils dès que vous quittez cet écran.</p><button class="main" data-begin>Revanche</button><button data-start="${S.start}" data-home>Retour à l’accueil</button><button data-undo>Corriger la dernière fléchette</button></div>`,
+stats(){const D=[['#4da3ff',[34,36,38,37,41]],['#ff7f2a',[39,35,37,40,36]],['#ffb0e4',[24,27,29,32,31]],['#ffe14d',[30,34,33,35,38]]];const R=[['Parties jouées',[24,22,9,12]],['Parties gagnées',[10,7,3,4]],['Manches gagnées',[19,15,5,8]],['Moyenne par volée',['41,2','38,6','30,5','35,9']],['Meilleure volée',[125,133,95,100]]];
+  return `<div class="page">${head('Statistiques')}<div class="row" style="gap:5px">${['7 jours','1 mois','3 mois','1 an','Tout'].map(t=>`<button style="padding:6px 0;flex:1" class="${t==='3 mois'?'on':''}">${t}</button>`).join('')}</div><h2>Moyenne par volée</h2><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Évolution de la moyenne par joueur">${[0,50,100].map(y=>`<path d="M0 ${y}H100" stroke="#3c6354" vector-effect="non-scaling-stroke"/>`).join('')}${D.map(([c,v])=>`<path d="M${v.map((a,i)=>i*25+' '+(100-(a-20)*4)).join('L')}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/>`).join('')}</svg><table><tr><th></th>${known.map((n,i)=>`<th><i class="dot" style="--c:${D[i][0]}"></i><br>${n}</th>`).join('')}</tr>${R.map(([l,v])=>`<tr><td>${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table><button>Statistiques avancées</button><p class="small soft">Chiffres d’exemple.</p></div>`},
+reglages:()=>`<div class="page">${head('Réglages')}<h2>Synchronisation</h2><div class="box"><p><b>Synchronisé à 16:02</b><br><span class="soft">Au lancement et après chaque partie. Hors ligne, l’envoi attend le retour du réseau.</span></p><button data-sync>Synchroniser maintenant</button><p class="small soft">La clé d’accès se colle une seule fois sur chaque appareil. Les photos ne sont pas envoyées : chacun choisit les siennes.</p><button>Changer la clé d’accès</button></div><h2>Joueurs</h2><div class="list">${known.map(n=>`<div class="item">${av(n)}<span>${n}</span><button>Photo</button></div>`).join('')}</div><button class="main">Ajouter un joueur</button></div>`};
+function draw(){const y=app.scrollTop,was=draw.v;app.innerHTML=(views[S.view]||views.accueil)();app.scrollTop=was===S.view?y:0;draw.v=S.view}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.home!==undefined){S.darts=[];S.view='accueil'}
+  else if(d.go)S.view=d.go;
+  else if(d.start){S.start=+d.start;S.players=[];S.darts=[];S.view='preparation'}
+  else if(d.add)S.players.push(d.add);
+  else if(d.off)S.players.splice(+d.off,1);
+  else if(d.guest!==undefined){const v=document.getElementById('guest').value.trim();if(!v)return;S.players.push(v)}
+  else if(d.out)S.out=d.out;
+  else if(d.begin!==undefined){S.darts=[];S.mult=1;S.view='jeu'}
+  else if(d.m)S.mult=S.mult===+d.m?1:+d.m;
+  else if(d.v){const v=+d.v;S.darts.push({m:v&&v<=20?S.mult:1,v});S.mult=1}
+  else if(d.undo!==undefined){S.darts.pop();S.mult=1}
+  else if(d.sync!==undefined){b.textContent='Tout est à jour';return}
+  else return;
+  draw()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{if(d?.players)S=d;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

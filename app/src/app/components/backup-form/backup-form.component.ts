@@ -29,7 +29,7 @@ const count = (value: number, one: string, many: string) => `${value} ${value > 
       @if (store.lastExport(); as date) {
         Dernière sauvegarde le {{ date | date: 'd MMMM y' }}.
       } @else {
-        Aucune sauvegarde pour l’instant. Enregistrez-la hors de l’iPad ou dans iCloud Drive.
+        Aucune sauvegarde pour l’instant. Enregistrez-la hors de cet appareil ou dans iCloud Drive.
       }
     </p>
     <div class="row">

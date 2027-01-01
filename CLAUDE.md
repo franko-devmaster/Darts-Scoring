@@ -2,12 +2,13 @@
 
 ## Vue d'ensemble
 
-PWA de marquage de fléchettes pour un iPad mini 6 partagé par les joueurs, en français. Pas de backend, pas d'intégration de Claude, données dans IndexedDB avec export et import JSON.
+PWA de marquage de fléchettes, en français, pour un iPad mini 6 partagé et pour les iPhone de la famille. Pas de backend, pas d'intégration de Claude, données dans IndexedDB avec export et import JSON.
 
 Documents de référence :
 
 - `docs/01-description-fonctionnelle.md` : périmètre, règles, modèle de données, itérations
 - `docs/maquette/index.html` : maquette cliquable. Référence pour les écrans et le comportement ; son code n'est pas à recopier tel quel
+- `docs/maquette/iphone.html` : maquette cliquable de la version iPhone et de la synchronisation, validée
 - `docs/retour-experience-macave.md` : pièges et parades d'un projet antérieur
 
 ## Stack
@@ -26,13 +27,13 @@ Cible à terme ; les dossiers se créent quand ils servent.
 ```
 app/
   src/app/
-    game/          Moteur pur, sans Angular : replay, checkout, board-geometry, stats
+    game/          Moteur pur, sans Angular : replay, checkout, stats
     pages/         accueil, preparation, jeu, fin, statistiques, reglages
-    components/    board, keypad, score-card, avatar, choice...
+    components/    keypad, score-card, avatar, choice...
     datastore/     GameDatastore, PlayerDatastore, SettingsDatastore, StatsDatastore
     db/            schéma Dexie et repositories
     services/      WakeLockService, BackupService, AppUpdateService...
-  src/styles/      tokens.scss, base.scss
+  src/styles/      tokens.scss, base.scss, phone.scss
   e2e/             un fichier par itération, plus mise-en-page.spec.ts
 docs/
 .github/workflows/ci.yml
@@ -49,11 +50,11 @@ docs/
 - Un joueur enregistré ne se crée que dans Réglages
 - L'archivage et la nouvelle partie en cours s'écrivent dans une seule transaction : une partie n'est ni perdue ni comptée deux fois
 - La partie en cours est écrite après chaque fléchette
-- La cible utilise les Pointer Events : zone allumée au contact, validée au lever, un seul doigt suivi, `pointercancel` n'enregistre rien. `touchstart` est annulé : sinon la fléchette gagnante clique sur l'écran de fin. `touch-action: none` sur la cible
-- La cible garde la taille maximale (toute la hauteur en paysage, toute la largeur en portrait) : tout ajout à l'écran de jeu se loge dans la place restante. `e2e/mise-en-page.spec.ts` le vérifie à 1, 2 et 4 joueurs
-- Le tableau de chiffres (`app-keypad`) prend la place de la cible et produit les mêmes `Dart`, sans `x` ni `y`
+- Écran de jeu : rien ne se touche ni ne sort de l'écran, sur iPad et iPhone. `e2e/mise-en-page.spec.ts` le mesure à 1, 2 et 4 joueurs
+- `app-keypad` est la seule saisie. La cible dessinée a été retirée en 1.4.0
 - Photo d'un joueur : seulement dans `players`, lue par `PlayerDatastore.photoOf(id)`, jamais copiée dans la partie
 - Aucun message ni animation ne bloque la saisie
+- Synchronisation (1.6.0, à venir) : dépôt GitHub privé distinct, jamais celui du code. Jamais de photo envoyée, et recevoir des données n'efface pas celles de l'appareil
 
 ## Conventions Angular
 
@@ -77,30 +78,26 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 | `--color-soft` | `#bcd0c4` | Texte secondaire |
 | `--color-ink` | `#14201b` | Texte sur crème |
 | `--color-ink-soft` | `#4a5750` | Texte secondaire sur crème |
-| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, « Loupé », cible. Jamais une autre action |
+| `--color-red` | `#c5301f` | Abandon, suppression, remplacement (`.btn-danger`), volée annulée, « Loupé ». Jamais une autre action |
 | `--color-button` | `#9cc4ac` | Boutons : fond du principal (libellé `--color-deep`), contour et libellé du secondaire |
 | `--color-active` | `#2a6f9e` | Carte du joueur actif, jamais un bouton |
 | `--color-undo` | `#51606b` | « Annuler » pendant la partie |
 | `--color-pause` | `#a9d3ee` | « Mettre en pause » |
 | `--color-series-1` à `-8` | `#4da3ff` `#ff7f2a` `#ffb0e4` `#ffe14d` `#a78bfa` `#8ee66b` `#ff6f91` `#5fe0e0` | Couleur d'un joueur dans les statistiques (puce `.player-dot`, ligne du graphique), par ordre de création. Distinctes aussi pour un daltonien. Dès le neuvième joueur : puce creuse et ligne en tirets |
-| `--color-board-green` | `#1f8a55` | Cible |
-| `--color-board-black` | `#17191a` | Cible |
-| `--color-board-cream` | `#efe3c4` | Cible |
 
 - Barlow Condensed 600 et 700 pour titres et scores, Barlow 400 à 600 pour le texte, chiffres tabulaires
 - Les listes de joueurs restent sur une seule colonne, aussi en paysage.
 - Deux styles de boutons : `.btn` secondaire (contour, sans fond), `.btn.btn-main` principal (fond clair). Seuls les champs ont un fond foncé. `.btn-danger` pour ce qui efface
-- Cartes des joueurs de même taille ; l'actif se distingue par la couleur et un libellé
+- Cartes des joueurs de même taille sur iPad ; l'actif se distingue par la couleur et un libellé. Sur iPhone, l'actif en grand et les autres en tuiles, dans l'ordre de passage
 - Actions répétées dans une liste : bouton icône (`app-icon`, `.btn-icon`) avec `aria-label`
-- Boutons de 48 px au minimum, contrastes 4.5:1, pas d'emoji
-- Rayons de la cible (`game/board-geometry.ts`, bord à 332) : 50 jusqu'à 34, 25 jusqu'à 74, simple jusqu'à 140, triple jusqu'à 192, simple jusqu'à 248, double jusqu'à 300
+- Boutons de 48 px au minimum (sur l'écran de jeu de l'iPhone : 44 px, 38 px sur un petit écran ou couché), contrastes 4.5:1, pas d'emoji
 - Questions qui interrompent : `<dialog>` modal. Action principale toujours visible
 
 ## PWA et iPadOS
 
-- Paysage 1133 x 744 en priorité, portrait utilisable, `viewport-fit=cover` et safe areas
+- iPad : paysage 1133 x 744 en priorité, portrait utilisable. iPhone : droit en priorité, dès 375 x 667. Styles propres au téléphone par `@include phone` (`src/styles/phone.scss`). `viewport-fit=cover` et safe areas
 - Rien ne dépasse la largeur de l'écran : `e2e/mise-en-page.spec.ts` vérifie chaque écran en comparant `window.innerWidth` à la largeur de l'appareil
-- iPadOS floute une dizaine de pixels sous la barre d'état : rien à toucher dans cette bande (`--clear-top`). `showSystemBars(page)` simule les barres dans les tests
+- iPadOS floute une dizaine de pixels sous la barre d'état : rien à toucher dans cette bande (`--clear-top`). Sur iPhone, le contenu commence juste sous l'îlot. `showSystemBars(page, insets)` simule les barres dans les tests
 - Écran allumé par `navigator.wakeLock` pendant la partie, redemandé au retour au premier plan. Un refus ne bloque pas le jeu
 - `navigator.storage.persist()` au premier lancement
 - `SwUpdate` : ne jamais recharger l'application pendant une partie. Hors ligne, `checkForUpdate()` répond `false` comme si l'application était à jour : ne l'affirmer qu'après `NO_NEW_VERSION_DETECTED`
@@ -130,12 +127,12 @@ Un seul thème, sombre. Couleurs et tailles uniquement par les tokens de `src/st
 
 - Version `<majeure>.<évolution>.<correctif>` dans `app/package.json`, affichée dans Réglages
 - À chaque PR : § 11 de la description, et ce fichier si une convention change
-- Commits : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore. Scopes : jeu, cible, joueurs, stats, reglages, db, pwa, ci, docs, maquette
+- Commits : `type(scope): description`. Types : feat, fix, refactor, docs, test, chore. Scopes : jeu, joueurs, stats, reglages, db, pwa, ci, docs, maquette
 - Pas de force-push sur `main`, pas de `--no-verify`
 - `npm run build:pages` construit sous `/Darts-Scoring/` et copie `index.html` en `404.html` pour les routes profondes. Le commit affiché dans Réglages vient de `BUILD_COMMIT`
 - `npm run icons` régénère icônes et écrans de lancement
 - `@playwright/test` reste épinglé à la version du Chromium préinstallé dans le conteneur de Claude (1.63.0)
-- `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent la vraie cible, `pressKeys()` le tableau de chiffres
+- `e2e/helpers.ts` : `startGame()` et `throwDarts(page, 'T20 5 D16')` touchent le tableau de chiffres
 - `restore(page, noms, parties)` de `e2e/helpers.ts` remplit les statistiques par un import, sans jouer
 - `src/test-setup.ts` charge `fake-indexeddb` pour tous les tests unitaires
 - `saved(page)` avant tout `goto` ou `reload` qui suit une écriture, `toHaveCount` avant de mesurer une liste : sinon le test échoue une fois sur plusieurs

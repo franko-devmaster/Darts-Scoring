@@ -4,8 +4,8 @@ import { AvatarComponent } from '../avatar/avatar.component';
 
 export interface ScoreSlot {
   label: string;
-  /** `aiming` : sous le doigt ; `advice` : sortie conseillée. */
-  kind: 'dart' | 'aiming' | 'advice' | 'empty';
+  /** `advice` : sortie conseillée. */
+  kind: 'dart' | 'advice' | 'empty';
 }
 
 export interface ScoreCard {
@@ -13,6 +13,8 @@ export interface ScoreCard {
   photo?: string;
   guest: boolean;
   active: boolean;
+  /** Joueurs à passer avant son tour, 0 pour l'actif. */
+  wait: number;
   remaining: number;
   /** Sets et manches gagnés, dans une partie qui en compte plusieurs. */
   tally: { sets: number; legs: number } | null;
@@ -83,14 +85,19 @@ export interface ScoreCard {
         </p>
       </div>
       <p class="stats">
-        <b>{{ c.average === null ? '-' : (c.average | number: '1.1-1') }}</b> moyenne
+        <b>{{ c.average === null ? '-' : (c.average | number: '1.1-1') }}</b>
+        <small class="stats-label">moyenne</small>
         <span>{{ c.darts }} {{ c.darts > 1 ? 'fléchettes' : 'fléchette' }}</span>
       </p>
     </div>
   `,
   styleUrl: './score-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.active]': 'card().active', '[attr.aria-current]': 'card().active || null' },
+  host: {
+    '[class.active]': 'card().active',
+    '[class.with-tally]': '!!card().tally',
+    '[attr.aria-current]': 'card().active || null',
+  },
 })
 export class ScoreCardComponent {
   readonly card = input.required<ScoreCard>();

@@ -9,7 +9,7 @@ export function centeredSquare(width: number, height: number) {
   return { x: (width - side) / 2, y: (height - side) / 2, side };
 }
 
-/** Réduit une photo de l'iPad à une petite image carrée, assez légère pour la sauvegarde. */
+/** Réduit une photo à une petite image carrée, assez légère pour la sauvegarde. */
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
   /** L'image en `data:`, null si le fichier n'est pas une image lisible. */

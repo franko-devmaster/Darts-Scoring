@@ -1,3 +1,5 @@
+@use '../../../styles/phone' as *;
+
 :host {
   display: grid;
   // Trois zones séparées : multiplicateur, 1 à 20, puis 25 et 50.
@@ -47,5 +49,47 @@
     small {
       font-size: 24px;
     }
+  }
+}
+
+@include phone {
+  .line {
+    gap: 7px;
+  }
+
+  // La hauteur vient de la place disponible : une touche ne déborde jamais sur la ligne suivante.
+  .btn {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .multiplier {
+    font-size: 21px;
+  }
+
+  .key {
+    font-size: 27px;
+
+    small {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    &.bull {
+      gap: 8px;
+
+      small {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+// Petit écran : les points à côté du chiffre, pas dessous.
+@media (max-width: 500px) and (max-height: 700px) {
+  .key {
+    flex-direction: row;
+    gap: 5px;
+    font-size: 24px;
   }
 }

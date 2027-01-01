@@ -78,23 +78,9 @@ for (const { players, format } of [
   { players: four, format: 'rapide' },
   { players: four, format: 'sets' },
 ]) {
-  test(`à ${players.length} joueur(s), partie ${format}, la cible est maximale et rien n'est coupé`, async ({
-    page,
-  }, info) => {
+  test(`à ${players.length} joueur(s), partie ${format}, rien n'est coupé`, async ({ page }) => {
     if (format === 'sets') await startSets(page, players);
     else await startGame(page, { players });
-    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-    const board = await page.locator('app-board').boundingBox();
-    // Toute la hauteur en paysage, toute la largeur en portrait.
-    expect(board?.height).toBeCloseTo(info.project.name === 'paysage' ? height : width, 0);
-
-    for (const element of await page.locator('app-score-card, .slot, .side button').all()) {
-      const box = await element.boundingBox();
-      if (!box || !board) throw new Error('Élément sans boîte');
-      expect(box.y + box.height).toBeLessThanOrEqual(height);
-      const clearOfBoard = box.x + box.width <= board.x + 1 || box.y + box.height <= board.y + 1;
-      expect(clearOfBoard).toBe(true);
-    }
     // Chaque score et chaque prénom tient dans sa carte, sans être coupé.
     for (const scoreCard of await page.locator('app-score-card').all()) {
       const outer = await scoreCard.boundingBox();
@@ -120,6 +106,42 @@ for (const path of ['partie-rapide/501', 'partie-en-sets', 'championnat']) {
     });
   });
 }
+
+interface Insets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+/** Cadre d'un élément présent à l'écran. */
+async function frame(page: Page, selector: string) {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error('Élément sans boîte');
+  return box;
+}
+
+/** Tous les boutons de l'écran de jeu, hors dialogue, et le bloc des scores. */
+const controls = (page: Page) =>
+  page.locator('.side button, app-keypad button').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { top, bottom, left, right } = button.getBoundingClientRect();
+      return { name: button.textContent?.trim() ?? '', top, bottom, left, right };
+    }),
+  );
+
+/** Boutons séparés de moins de `gap` pixels. */
+const overlaps = (boxes: ({ name: string } & Insets)[], gap: number) =>
+  boxes.flatMap((a, i) =>
+    boxes
+      .slice(i + 1)
+      .filter(
+        (b) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > -gap &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -gap,
+      )
+      .map((b) => `${a.name} contre ${b.name}`),
+  );
 
 /** Textes d'une carte coupés par son cadre, ou qui en recouvrent un autre. */
 const cardProblems = (page: Page) =>
@@ -181,78 +203,93 @@ for (const players of [['Anna'], ['Anna', 'Marc'], ['Maximilienne-Zoé', 'Marc',
   }
 }
 
-test('le tableau de chiffres tient à l’écran sans recouvrir le reste', async ({ page }) => {
-  await startGame(page, { players: four });
-  await page.getByRole('button', { name: 'Chiffres' }).click();
-  await page.getByRole('button', { name: 'Triple', exact: true }).click();
-  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-  const side = await page.locator('.side').boundingBox();
-  const keys = await page.locator('app-keypad button').all();
-  expect(keys).toHaveLength(25);
-  for (const key of keys) {
-    const box = await key.boundingBox();
-    if (!box || !side) throw new Error('Élément sans boîte');
-    expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.y + box.height).toBeLessThanOrEqual(height);
-    expect(box.x >= side.x + side.width - 1 || box.y >= side.y + side.height - 1).toBe(true);
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
-  }
-  // Les zones se distinguent : l'espace entre elles dépasse celui entre deux touches.
-  const box = async (selector: string) => {
-    const found = await page.locator(selector).boundingBox();
-    if (!found) throw new Error('Élément sans boîte');
-    return found;
-  };
-  const [scores, actions, pad] = [
-    await box('.scores'),
-    await box('.keys'),
-    await box('.line >> nth=0'),
-  ];
-  expect(actions.height).toBeGreaterThanOrEqual(76);
-  expect(actions.y - (scores.y + scores.height)).toBeGreaterThanOrEqual(20);
-  const apart = Math.max(pad.x - (actions.x + actions.width), pad.y - (actions.y + actions.height));
-  expect(apart).toBeGreaterThanOrEqual(20);
-  // Il remplit toute la hauteur, comme la cible.
-  const last = await keys[24].boundingBox();
-  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(height - 20);
-  await page.getByRole('button', { name: 'Triple 20' }).click();
-  await expect(page.locator('.slot').first()).toHaveText('T20');
+test.describe('sur iPad', () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 500);
+
+  test('les zones de saisie sont grandes et séparées', async ({ page }) => {
+    await startGame(page, { players: four });
+    await page.getByRole('button', { name: 'Triple', exact: true }).click();
+    for (const key of await page.locator('app-keypad button').all()) {
+      const box = await key.boundingBox();
+      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(48);
+    }
+    // L'espace entre deux zones dépasse celui entre deux touches.
+    const [scores, actions, pad] = [
+      await frame(page, '.scores'),
+      await frame(page, '.keys'),
+      await frame(page, '.line >> nth=0'),
+    ];
+    expect(actions.height).toBeGreaterThanOrEqual(76);
+    expect(actions.y - (scores.y + scores.height)).toBeGreaterThanOrEqual(20);
+    const apart = Math.max(
+      pad.x - (actions.x + actions.width),
+      pad.y - (actions.y + actions.height),
+    );
+    expect(apart).toBeGreaterThanOrEqual(20);
+  });
 });
 
-/** Barre d'état et indicateur d'accueil de l'iPad mini, absents de Chromium. */
-async function showSystemBars(page: Page): Promise<void> {
+/** Barres et découpes du système, absentes de Chromium. */
+async function showSystemBars(page: Page, insets: Insets): Promise<void> {
   const session = await page.context().newCDPSession(page);
-  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 24, bottom: 20 } });
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets });
 }
 
-for (const mode of ['Cible', 'Chiffres']) {
-  for (const players of [['Anna', 'Marc'], four]) {
-    test(`avec les barres de l’iPad, ${mode} à ${players.length} joueurs : le haut est dégagé et tout tient`, async ({
+const phones = [
+  { name: 'iPhone', width: 393, height: 852, top: 59, bottom: 34, side: 0, key: 44 },
+  { name: 'petit iPhone', width: 375, height: 667, top: 20, bottom: 0, side: 0, key: 38 },
+  { name: 'iPhone couché', width: 852, height: 393, top: 0, bottom: 21, side: 59, key: 38 },
+];
+
+for (const players of [['Anna'], ['Anna', 'Marc'], four]) {
+  for (const screen of phones) {
+    test(`sur ${screen.name}, à ${players.length} joueur(s), tout tient et rien ne se touche`, async ({
       page,
-    }) => {
-      await showSystemBars(page);
+    }, info) => {
+      test.skip(info.project.name !== 'iphone');
+      const { width, height, top, bottom, side } = screen;
+      await page.setViewportSize({ width, height });
+      await showSystemBars(page, { top, bottom, left: side, right: side });
       await startSets(page, players);
       await throwDarts(page, 'T20 T20 20 T20 1');
-      await page.getByRole('button', { name: mode }).click();
-      const height = page.viewportSize()?.height ?? 0;
-      const buttons = page.locator('.side button, app-keypad button');
-      await expect(buttons).toHaveCount(mode === 'Cible' ? 5 : 30);
-      for (const button of await buttons.all()) {
-        const box = await button.boundingBox();
-        // iPadOS floute une dizaine de pixels sous la barre d'état.
-        expect(box?.y).toBeGreaterThanOrEqual(24 + 16);
-        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height - 12);
+      await page.getByRole('button', { name: 'Triple', exact: true }).tap();
+      const boxes = await controls(page);
+      expect(boxes).toHaveLength(28);
+      for (const box of boxes) {
+        expect(box.top).toBeGreaterThanOrEqual(top);
+        expect(box.bottom).toBeLessThanOrEqual(height - Math.max(8, bottom - 6));
+        expect(box.left).toBeGreaterThanOrEqual(side);
+        expect(box.right).toBeLessThanOrEqual(width - side);
+        expect(box.bottom - box.top).toBeGreaterThanOrEqual(screen.key);
       }
+      expect(overlaps(boxes, 5)).toEqual([]);
+      // Le haut commence juste sous l'îlot, sans place perdue.
+      expect(Math.min(...boxes.map((box) => box.top)) - top).toBeLessThanOrEqual(10);
       expect(await cardProblems(page)).toEqual([]);
-      const header = await page.locator('header').evaluate((element) => {
-        const [text, modes] = [element.querySelector('p')!, element.querySelector('.modes')!];
-        const range = document.createRange();
-        range.selectNodeContents(text);
-        return modes.getBoundingClientRect().left - range.getBoundingClientRect().right;
-      });
-      expect(header).toBeGreaterThanOrEqual(4);
+      expect(await page.evaluate(() => window.innerWidth)).toBe(width);
     });
   }
+}
+
+for (const players of [['Anna', 'Marc'], four]) {
+  test(`avec les barres de l’iPad, à ${players.length} joueurs, le haut est dégagé et tout tient`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'iphone');
+    await showSystemBars(page, { top: 24, bottom: 20, left: 0, right: 0 });
+    await startSets(page, players);
+    await throwDarts(page, 'T20 T20 20 T20 1');
+    const height = page.viewportSize()?.height ?? 0;
+    const boxes = await controls(page);
+    expect(boxes).toHaveLength(28);
+    for (const box of boxes) {
+      // iPadOS floute une dizaine de pixels sous la barre d'état.
+      expect(box.top).toBeGreaterThanOrEqual(24 + 16);
+      expect(box.bottom).toBeLessThanOrEqual(height - 12);
+    }
+    expect(overlaps(boxes, 5)).toEqual([]);
+    expect(await cardProblems(page)).toEqual([]);
+  });
 }
 
 test('l’annonce d’une manche gagnée tient avec un prénom de 16 caractères', async ({ page }) => {
@@ -268,7 +305,8 @@ for (const { players, format } of [
 ]) {
   test(`à ${players.length} joueurs, partie ${format}, toutes les cartes ont la même taille et tiennent`, async ({
     page,
-  }) => {
+  }, info) => {
+    test.skip(info.project.name === 'iphone', 'Les joueurs qui attendent sont en tuiles.');
     if (format === 'sets') await startSets(page, players);
     else await startGame(page, { players });
     const cards = await page.locator('app-score-card').all();

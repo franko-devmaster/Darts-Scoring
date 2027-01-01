@@ -5,7 +5,6 @@ import {
   begin,
   card,
   option,
-  pressKeys,
   register,
   saved,
   startGame,
@@ -38,27 +37,20 @@ async function addPhoto(page: Page, player: string, buffer: Buffer): Promise<voi
 
 const photoButton = (page: Page) => page.getByRole('button', { name: 'Photo de Anna' });
 
-test('une partie se note au tableau de chiffres, et l’iPad retient ce choix', async ({ page }) => {
+test('une partie se note au tableau de chiffres, et la touche gagnante ne déclenche rien ensuite', async ({
+  page,
+}) => {
   await startGame(page, { start: 301 });
-  await page.getByRole('button', { name: 'Chiffres' }).tap();
-  await expect(page.locator('app-board')).toHaveCount(0);
-  await pressKeys(page, 'T20 20');
+  await throwDarts(page, 'T20 20');
   await expect(activeCard(page)).toContainText('221');
 
-  // Changer de saisie au milieu d'une volée ne perd rien.
-  await page.getByRole('button', { name: 'Cible' }).tap();
   await throwDarts(page, '1');
   await expect(card(page, 'Anna')).toContainText('220');
-  await page.getByRole('button', { name: 'Chiffres' }).tap();
-  await pressKeys(page, '0 25 50');
+  await throwDarts(page, '0 25 50');
   await expect(card(page, 'Marc')).toContainText('226');
 
-  await saved(page);
-  await page.reload();
-  await expect(page.locator('app-keypad')).toBeVisible();
-
-  // 220 : 180, puis Marc, puis D20. La touche gagnante ne déclenche rien sur l'écran de fin.
-  await pressKeys(page, 'T20 T20 T20 0 0 0 D20');
+  // 220 : 180, puis Marc, puis D20.
+  await throwDarts(page, 'T20 T20 T20 0 0 0 D20');
   await expect(page.getByRole('heading', { name: 'Anna gagne la partie' })).toBeVisible();
   await page.waitForTimeout(400);
   await expect(page).toHaveURL(/\/fin$/);
@@ -66,13 +58,12 @@ test('une partie se note au tableau de chiffres, et l’iPad retient ce choix', 
 
 test('le multiplicateur revient à Simple après chaque fléchette', async ({ page }) => {
   await startGame(page);
-  await page.getByRole('button', { name: 'Chiffres' }).tap();
-  await pressKeys(page, 'T19');
+  await throwDarts(page, 'T19');
   await expect(page.getByRole('button', { name: 'Simple', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await pressKeys(page, '19');
+  await throwDarts(page, '19');
   await expect(activeCard(page)).toContainText('425');
 });
 

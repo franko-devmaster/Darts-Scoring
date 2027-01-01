@@ -31,11 +31,6 @@ describe('playerResult', () => {
       legs: [darts('1 2 3')],
     });
   });
-
-  it('should drop the touched point', () => {
-    const state = replay(config, 1, [{ m: 3, v: 17, x: 1, y: 2 }, ...darts('50')]);
-    expect(playerResult(config, state, 0).legs[0][0]).toEqual({ m: 3, v: 17 });
-  });
 });
 
 describe('playerStats', () => {

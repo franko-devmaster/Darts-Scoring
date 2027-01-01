@@ -2,9 +2,6 @@
 export interface Dart {
   m: 1 | 2 | 3;
   v: number;
-  /** Point touché sur la cible, seulement pour le réafficher pendant la volée. */
-  x?: number;
-  y?: number;
 }
 
 export type Checkout = 'single' | 'double';

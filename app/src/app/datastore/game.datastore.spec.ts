@@ -31,9 +31,9 @@ describe('GameDatastore', () => {
 
   it('throwDart should survive closing the app', async () => {
     await sut.start(config, players);
-    await sut.throwDart({ m: 1, v: 20, x: 3, y: 4 });
+    await sut.throwDart({ m: 1, v: 20 });
     const reopened = await reopen();
-    expect(reopened.game()).toEqual({ config, players, darts: [{ m: 1, v: 20, x: 3, y: 4 }] });
+    expect(reopened.game()).toEqual({ config, players, darts: [{ m: 1, v: 20 }] });
     expect(reopened.state()?.remaining).toEqual([20, 40]);
   });
 

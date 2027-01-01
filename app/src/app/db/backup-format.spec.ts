@@ -29,7 +29,7 @@ const backup = (): Backup => ({
       ],
     },
   ],
-  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 }, inputMode: 'keypad' },
+  settings: { setsDefaults: { start: 301, out: 'single', legs: 2, sets: 4 } },
 });
 
 describe('parseBackup', () => {
@@ -42,8 +42,11 @@ describe('parseBackup', () => {
     expect(parseBackup(JSON.stringify(file))?.settings).toEqual({});
   });
 
-  it('when it comes from 0.4.0, with the last players, should still accept it', () => {
-    const file = { ...backup(), settings: { ...backup().settings, lastPlayers: [4] } };
+  it('when it comes from a version with other settings should still accept it', () => {
+    const file = {
+      ...backup(),
+      settings: { ...backup().settings, lastPlayers: [4], inputMode: 'board' },
+    };
     expect(parseBackup(JSON.stringify(file))).toEqual(backup());
   });
 
@@ -71,7 +74,6 @@ describe('parseBackup', () => {
     ['a remote photo', withPhoto('https://example.com/a.jpg')],
     ['an SVG photo', withPhoto('data:image/svg+xml;base64,AAAA')],
     ['a huge photo', withPhoto('data:image/jpeg;base64,' + 'A'.repeat(200_000))],
-    ['an unknown input mode', { settings: { inputMode: 'voix' } }],
     ['a result without its player', { players: [] }],
     ['an impossible zone', leg({ m: 1, v: 23 })],
     ['a triple bull', leg({ m: 3, v: 50 })],
