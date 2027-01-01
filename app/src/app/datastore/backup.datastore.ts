@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Backup } from '../db/backup-format';
 import { Merge } from '../db/merge';
 import { BackupRepository } from '../db/backup.repository';
@@ -8,6 +8,7 @@ import { FileShareService } from '../services/file-share.service';
 import { GameDatastore } from './game.datastore';
 import { PlayerDatastore } from './player.datastore';
 import { SettingsDatastore } from './settings.datastore';
+import { SyncDatastore } from './sync.datastore';
 
 const REMINDER_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -27,12 +28,19 @@ export class BackupDatastore {
   private readonly game = inject(GameDatastore);
   private readonly players = inject(PlayerDatastore);
   private readonly settings = inject(SettingsDatastore);
+  private readonly sync = inject(SyncDatastore);
   private readonly _lastExport = signal<string | null>(null);
-  private readonly _due = signal(false);
+  private readonly dates = signal<string[]>([]);
 
   readonly lastExport = this._lastExport.asReadonly();
-  /** Vrai s'il faut rappeler de sauvegarder. */
-  readonly due = this._due.asReadonly();
+  /** Vrai s'il faut rappeler de sauvegarder. Une synchronisation vaut une sauvegarde. */
+  readonly due = computed(() => {
+    const [last = null] = [this._lastExport(), this.sync.lastSync()]
+      .filter((d) => !!d)
+      .sort()
+      .reverse();
+    return backupDue(last, this.dates(), new Date());
+  });
 
   async refresh(): Promise<void> {
     try {
@@ -40,7 +48,7 @@ export class BackupDatastore {
       const lastExport = (await this.settingsRepository.loadLastExport()) ?? null;
       const dates = (await this.results.all()).map(({ date }) => date);
       this._lastExport.set(lastExport);
-      this._due.set(backupDue(lastExport, dates, new Date()));
+      this.dates.set(dates);
     } catch {
       // Sans lecture possible, pas de rappel : les autres écrans signalent déjà le problème.
     }
@@ -63,8 +71,12 @@ export class BackupDatastore {
     }
   }
 
-  /** Remplace toutes les données. Refusé pendant une partie, dont les joueurs pourraient disparaître. */
-  async restore(backup: Backup): Promise<'done' | 'playing' | 'failed'> {
+  /**
+   * Remplace toutes les données. Refusé pendant une partie, dont les joueurs pourraient disparaître,
+   * et avec la synchronisation, qui ramènerait aussitôt les données partagées.
+   */
+  async restore(backup: Backup): Promise<'done' | 'playing' | 'synced' | 'failed'> {
+    if (this.sync.enabled()) return 'synced';
     const outcome = await this.write(async () => {
       await this.repository.replace(backup);
       return 'done' as const;
@@ -94,6 +106,7 @@ export class BackupDatastore {
       await this.game.saved();
       const outcome = await change();
       await Promise.all([this.players.load(), this.refresh()]);
+      void this.sync.sync();
       return outcome;
     } catch {
       return 'failed';

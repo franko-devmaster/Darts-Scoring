@@ -3,9 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   LOCALE_ID,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ChoiceComponent, ChoiceOption } from '../../components/choice/choice.component';
@@ -16,6 +18,7 @@ import {
   TrendSeries,
 } from '../../components/trend-chart/trend-chart.component';
 import { StatsDatastore } from '../../datastore/stats.datastore';
+import { SyncDatastore } from '../../datastore/sync.datastore';
 import { FormatBest, PlayerStats } from '../../game/stats';
 import { Period } from '../../game/trend';
 
@@ -92,7 +95,12 @@ export class StatistiquesPage {
 
   constructor() {
     this.store.period.set('quarter');
-    void this.store.load();
+    const sync = inject(SyncDatastore);
+    // Relues aussi quand une synchronisation vient d'apporter des parties.
+    effect(() => {
+      sync.lastSync();
+      untracked(() => void this.store.load());
+    });
   }
 
   private decimal(value: number | null): string {

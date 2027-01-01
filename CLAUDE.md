@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-PWA de marquage de fléchettes, en français, pour un iPad mini 6 partagé et pour les iPhone de la famille. Pas de backend, pas d'intégration de Claude, données dans IndexedDB avec export et import JSON.
+PWA de marquage de fléchettes, en français, pour un iPad mini 6 partagé et pour les iPhone de la famille. Pas de backend, pas d'intégration de Claude, données dans IndexedDB avec export et import JSON, et synchronisation facultative par un dépôt GitHub privé.
 
 Documents de référence :
 
@@ -55,7 +55,9 @@ docs/
 - Photo d'un joueur : seulement dans `players`, lue par `PlayerDatastore.photoOf(id)`, jamais copiée dans la partie
 - Aucun message ni animation ne bloque la saisie
 - Fusion (`db/merge.ts`, fonction pure) : même résultat quel que soit l'ordre, et refaire une fusion ne change rien. Un joueur s'identifie par `createdAt`, jamais par `id`, qui ne vaut que sur un appareil ; une partie par joueur et date. Supprimer un joueur retient son identité dans `deletedPlayers`
-- Synchronisation (1.6.0, à venir) : dépôt GitHub privé distinct, jamais celui du code. Jamais de photo envoyée, et recevoir des données n'efface pas celles de l'appareil
+- Synchronisation (`SyncDatastore`, `db/shared-file.ts`, `GithubFileService`) : dépôt GitHub privé distinct, jamais celui du code. Jamais de photo, d'invité ni de clé envoyés ou exportés ; recevoir des données n'efface pas les photos de l'appareil
+- Le fichier partagé a une écriture unique par contenu et l'emporte sur une même partie : sans quoi deux appareils s'écriraient l'un l'autre sans fin. Un fichier illisible ou plus récent n'est jamais écrasé
+- Les appels à GitHub portent `ngsw-bypass` et `cache: 'no-store'`, et seulement les en-têtes `Accept`, `Authorization` et `Content-Type`
 
 ## Conventions Angular
 

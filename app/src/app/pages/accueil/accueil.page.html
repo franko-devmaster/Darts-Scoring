@@ -1,5 +1,8 @@
 <main class="page">
-  <h1>Fléchettes</h1>
+  <div>
+    <h1>Fléchettes</h1>
+    <app-sync-status class="soft" />
+  </div>
 
   @if (store.game(); as game) {
     <a class="btn btn-main resume" routerLink="/jeu">

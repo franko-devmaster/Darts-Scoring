@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SyncDatastore } from './datastore/sync.datastore';
 import { AppUpdateService } from './services/app-update.service';
 
 @Component({
@@ -11,5 +12,6 @@ import { AppUpdateService } from './services/app-update.service';
 export class App {
   constructor() {
     inject(AppUpdateService).watch();
+    inject(SyncDatastore).watch();
   }
 }

@@ -12,7 +12,7 @@ Noter une partie de fléchettes sans rien calculer, sur un iPad mini 6 partagé 
 
 **Hors v1** : Cricket et autres jeux, adversaire virtuel, exercices, annonces vocales, second écran.
 
-**Exclu** : jeu à distance, comptes, synchronisation, intégration de Claude (pas de clé API).
+**Exclu** : jeu à distance, comptes, intégration de Claude (pas de clé API).
 
 ## 3. Exigences fonctionnelles
 
@@ -85,7 +85,11 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 - F7.2 Import validé avant écriture, puis choix entre « Fusionner » et « Remplacer ». Le dialogue annonce ce que la fusion ajoute et supprime. Un fichier invalide ne modifie rien. Refusé pendant une partie.
 - F7.2 bis Fusionner ajoute ce que l'autre appareil a en plus, sans doublon ni perte, et donne le même contenu quel que soit l'ordre. Une partie est reconnue à son joueur et à sa date ; un joueur à sa date de création, sinon à son prénom. Le dernier renommage l'emporte. Un joueur supprimé d'un côté l'est aussi de l'autre. Photos et réglages de l'appareil ne changent pas.
 - F7.2 ter Remplacer efface d'abord tout. C'est le seul moyen de faire revenir un joueur supprimé.
-- F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis. Sans aucun export, le délai part de la première partie. Le rappel s'affiche sur l'accueil.
+- F7.3 Rappel d'export si le dernier, ou la dernière synchronisation, remonte à plus de 30 jours et que des parties ont été jouées depuis. Sans aucun export, le délai part de la première partie. Le rappel s'affiche sur l'accueil.
+- F7.4 Synchronisation facultative par un fichier unique, `flechettes.json`, dans un dépôt GitHub privé distinct de celui du code. Elle s'active dans Réglages, une fois par appareil, avec une clé limitée à ce dépôt. Un dépôt public est refusé.
+- F7.5 Elle a lieu au lancement, après chaque partie (à la sortie de l'écran de fin), au retour au premier plan et au retour du réseau. Règles de la fusion (F7.2 bis). Hors ligne, rien ne se perd et rien ne bloque ; l'envoi se fait ensuite. L'état s'affiche sur l'accueil et dans Réglages.
+- F7.6 Ni photo, ni invité, ni réglage, ni partie en cours ne part. GitHub garde chaque version du fichier.
+- F7.7 « Remplacer » est indisponible tant que la synchronisation est active : les données partagées reviendraient aussitôt.
 
 ### E8. Mise à jour de l'application
 
@@ -94,7 +98,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 ## 4. Exigences non fonctionnelles
 
-- **Appareils** : iPad mini 6, paysage (1133 x 744) en priorité, portrait utilisable. iPhone droit en priorité, utilisable couché, à partir de 375 x 667. Système à jour. Chaque appareil a ses propres données jusqu'à la synchronisation (1.6.0).
+- **Appareils** : iPad mini 6, paysage (1133 x 744) en priorité, portrait utilisable. iPhone droit en priorité, utilisable couché, à partir de 375 x 667. Système à jour. Chaque appareil a ses propres données, réunies par la synchronisation si elle est activée.
 - **Hors ligne** : tout fonctionne sans réseau après l'installation.
 - **Lisibilité** : reste du joueur actif lisible depuis la ligne de lancer (2,37 m).
 - **Toucher** : boutons de 48 px au minimum ; anneaux double et triple d'environ 8 mm.
@@ -108,7 +112,7 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 | `players` | `id` (propre à l'appareil), `name`, `createdAt` (identité commune à tous les appareils), `aliases` (autres identités du même joueur après fusion), `renamedAt`, `photo` (JPEG en `data:`, facultative) |
 | `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` |
 | `results` | Une ligne par **joueur enregistré** et par partie terminée : `playerId`, date, score de départ, sortie, partie en solo ou non, victoire, sets gagnés, fléchettes de chaque manche |
-| `settings` | Valeurs par défaut, date du dernier export, identités des joueurs supprimés |
+| `settings` | Valeurs par défaut, date du dernier export, identités des joueurs supprimés, accès et date de la dernière synchronisation (jamais exportés) |
 
 - La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
 - **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les fléchettes des joueurs enregistrés sont gardées manche par manche, et chaque manche se rejoue.
@@ -126,7 +130,7 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 |---|---|
 | Application native iPadOS | Xcode et compte développeur, pour un gain faible ici |
 | TypeScript et Vite sans framework | Plus léger, mais perd les conventions et les outils éprouvés sur Ma Cave |
-| Backend et synchronisation | Un seul appareil : aucun besoin |
+| Backend | Un fichier dans un dépôt privé suffit à réunir les appareils d'une famille |
 
 **Ce que ce choix coûte** : données sur un seul iPad, donc export nécessaire ; dépôt public avec un compte GitHub gratuit ; vrai Safari validé seulement sur l'iPad.
 
@@ -185,5 +189,5 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 1.3.1 | Moyennes sans les volées entièrement loupées ; une couleur vive par joueur, avec une puce dans les statistiques |
 | Maquette iPhone (`docs/maquette/iphone.html`) | Validée |
 | 1.4.0 | Version iPhone ; cible dessinée retirée, saisie par chiffres seule. Fusionnée |
-| 1.5.0 | Fusion des données de plusieurs appareils par import d'une sauvegarde, sans doublon ni perte |
-| 1.6.0 | À faire : synchronisation automatique par un dépôt GitHub privé, distinct de celui du code ; au lancement et après chaque partie, sans les photos |
+| 1.5.0 | Fusion des données de plusieurs appareils par import d'une sauvegarde, sans doublon ni perte. Fusionnée |
+| 1.6.0 | Synchronisation automatique par un dépôt GitHub privé, sans les photos |

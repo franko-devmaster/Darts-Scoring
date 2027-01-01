@@ -83,7 +83,7 @@ const MESSAGES: Record<PlayerError, string> = {
       [question]="
         'Supprimer ' +
         (removing()?.name ?? '') +
-        ' et toutes ses statistiques ? La suppression s’étend aux appareils qui fusionnent ensuite vos données.'
+        ' et toutes ses statistiques ? La suppression s’étend aux autres appareils synchronisés ou fusionnés.'
       "
     >
       <button class="btn btn-danger" (click)="remove()">Supprimer</button>
