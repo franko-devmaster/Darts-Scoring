@@ -1,10 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Player } from '../db/flechettes-db';
+import { sameName } from '../db/merge';
 import { PlayerRepository } from '../db/player.repository';
 
 export type PlayerError = 'empty' | 'duplicate' | 'storage';
-
-const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
 
 @Injectable({ providedIn: 'root' })
 export class PlayerDatastore {

@@ -82,7 +82,9 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 ### E7. Données
 
 - F7.1 Export d'une sauvegarde JSON complète, photos comprises, avec numéro de version du format. La partie en cours n'en fait pas partie.
-- F7.2 Import validé avant écriture, avec confirmation avant remplacement. Un fichier invalide ne modifie rien. Refusé pendant une partie.
+- F7.2 Import validé avant écriture, puis choix entre « Fusionner » et « Remplacer ». Le dialogue annonce ce que la fusion ajoute et supprime. Un fichier invalide ne modifie rien. Refusé pendant une partie.
+- F7.2 bis Fusionner ajoute ce que l'autre appareil a en plus, sans doublon ni perte, et donne le même contenu quel que soit l'ordre. Une partie est reconnue à son joueur et à sa date ; un joueur à sa date de création, sinon à son prénom. Le dernier renommage l'emporte. Un joueur supprimé d'un côté l'est aussi de l'autre. Photos et réglages de l'appareil ne changent pas.
+- F7.2 ter Remplacer efface d'abord tout. C'est le seul moyen de faire revenir un joueur supprimé.
 - F7.3 Rappel d'export si le dernier remonte à plus de 30 jours et que des parties ont été jouées depuis. Sans aucun export, le délai part de la première partie. Le rappel s'affiche sur l'accueil.
 
 ### E8. Mise à jour de l'application
@@ -103,10 +105,10 @@ Ces statistiques portent sur les zones touchées, pas sur la zone visée.
 
 | Table | Contenu |
 |---|---|
-| `players` | `id`, `name`, `createdAt`, `photo` (JPEG en `data:`, facultative) |
-| `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` et point touché, pour le réafficher |
+| `players` | `id` (propre à l'appareil), `name`, `createdAt` (identité commune à tous les appareils), `aliases` (autres identités du même joueur après fusion), `renamedAt`, `photo` (JPEG en `data:`, facultative) |
+| `currentGame` | Au plus une partie : configuration, joueurs dans l'ordre (invités compris), fléchettes `{ m, v }` |
 | `results` | Une ligne par **joueur enregistré** et par partie terminée : `playerId`, date, score de départ, sortie, partie en solo ou non, victoire, sets gagnés, fléchettes de chaque manche |
-| `settings` | Valeurs par défaut, saisie choisie, date du dernier export |
+| `settings` | Valeurs par défaut, date du dernier export, identités des joueurs supprimés |
 
 - La liste des fléchettes est la seule source d'une partie en cours. Scores, tour et vainqueur sont recalculés par `replay()`. Annuler, c'est retirer la dernière fléchette.
 - **Conséquence du choix sur les invités** : une partie archivée ne peut pas être rejouée en entier. Les statistiques, elles, restent recalculables, car les fléchettes des joueurs enregistrés sont gardées manche par manche, et chaque manche se rejoue.
@@ -182,6 +184,6 @@ Aucune. Le calcul des scores et des sorties est déterministe et doit fonctionne
 | 1.3.0 | Moyennes sans les volées annulées ; statistiques par période, graphique d'évolution, statistiques avancées sur demande |
 | 1.3.1 | Moyennes sans les volées entièrement loupées ; une couleur vive par joueur, avec une puce dans les statistiques |
 | Maquette iPhone (`docs/maquette/iphone.html`) | Validée |
-| 1.4.0 | Version iPhone ; cible dessinée retirée, saisie par chiffres seule |
-| 1.5.0 | À faire : fusion des données de plusieurs appareils, sans doublon ni perte |
+| 1.4.0 | Version iPhone ; cible dessinée retirée, saisie par chiffres seule. Fusionnée |
+| 1.5.0 | Fusion des données de plusieurs appareils par import d'une sauvegarde, sans doublon ni perte |
 | 1.6.0 | À faire : synchronisation automatique par un dépôt GitHub privé, distinct de celui du code ; au lancement et après chaque partie, sans les photos |
